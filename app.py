@@ -7,9 +7,11 @@ from srii.engineering import Project, dispatch, renewable_dispatch
 from srii.knowledge import DATA, read_rules
 from srii.reporting import report, markdown, csv_bytes
 from srii.scanner import read
+from srii.intelligence import source_health, market_summary
+from srii.research import catalog_rows
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
-st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.1.1</p></div>''',unsafe_allow_html=True)
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.0</p></div>''',unsafe_allow_html=True)
 page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
@@ -34,10 +36,10 @@ def get_profile(upload,columns):
 if page=='Overview':
     book,rules=read_rules(); sources=read(DATA/'sources.json',[]); state=read(DATA/'scan_state.json',{}); events=read(DATA/'events.json',[]); reviews=read(DATA/'reviews.json',{})
     cols=st.columns(4)
-    for c,(label,val) in zip(cols,[('Registered sources',len(sources)),('Published MISO screening rules',len(rules)),('Sources with successful scan',sum(bool(x.get('last_success')) for x in state.values())),('Review items',sum(e['event_id'] not in reviews for e in events))]): c.metric(label,val)
+    for c,(label,val) in zip(cols,[('Registered sources',len(sources)),('Published MISO screening rules',len(rules)),('Current source observations',sum(x['health']=='Current observation' for x in source_health(sources,state))),('Review items',sum(e['event_id'] not in reviews for e in events))]): c.metric(label,val)
     st.subheader('Engineering workspace'); st.write('Configure a project, screen MISO applicability, calculate electrical ratings and BESS limits, test chronological ramp control or renewable curtailment recovery, and export a reproducible report.')
-    st.info('Other jurisdictions have monitored source directories but no encoded regulatory requirements in this release. Scanner starts empty; no live data is fabricated.')
-    show_df([{'Module':'MISO large load screening','Status':'Implemented — source-based screening only'},{'Module':'Electrical / BESS calculations','Status':'Implemented — preliminary'},{'Module':'Chronological ramp & renewable dispatch','Status':'Implemented — simplified greedy controller'},{'Module':'Market / regulation monitoring','Status':'Implemented — change detection, not full numeric market ingestion'},{'Module':'OEM / utility database, optimization, GridVerify','Status':'Future work'}])
+    st.info('15 research topics span the seven ISO/RTO regions, non-RTO utilities and US-wide sources. Only the existing MISO rulebook is encoded. No live data is fabricated.')
+    show_df([{'Module':'MISO large load screening','Status':'Implemented — source-based screening only'},{'Module':'Electrical / BESS calculations','Status':'Implemented — preliminary'},{'Module':'Chronological ramp & renewable dispatch','Status':'Implemented — simplified greedy controller'},{'Module':'Market / regulation monitoring','Status':'Source health, change review, optional EIA demand summaries'},{'Module':'OEM / utility database, optimization, GridVerify','Status':'Future work'}])
 elif page=='Project assessment':
     st.header('Project configuration & assessment'); st.caption('All pre-filled values are illustrative benchmark assumptions. Confirm or edit before use. 500 MW means total facility load, excluding BESS charging; generation is coincident AC output. No actual project approval is implied.')
     with st.form('project_input_form'):
@@ -91,21 +93,51 @@ elif page in ['Load & ramp analysis','Renewable + BESS']:
 elif page=='Market scanner':
     st.header('Market & regulatory source monitor'); st.caption('Scheduled GitHub Actions is disabled by default until the source registry is reviewed and enabled. No live results until first successful run. Baselines are not new market developments; changed fingerprints require review.')
     sources=read(DATA/'sources.json',[]); state=read(DATA/'scan_state.json',{}); events=read(DATA/'events.json',[]); reviews=read(DATA/'reviews.json',{})
-    show_df([{**s,'status':state.get(s['id'],{}).get('status','Not run'),'last_success':state.get(s['id'],{}).get('last_success','Never'),'last_attempt':state.get(s['id'],{}).get('last_attempt','Never'),'error':state.get(s['id'],{}).get('error','')} for s in sources]); st.subheader('Detected changes & baselines')
-    if not events: st.info('No observations recorded. Run the scanner workflow in GitHub Actions or run python -m srii.scanner locally.')
-    for e in reversed(events[-100:]):
+    health=source_health(sources,state,events,reviews)
+    cols=st.columns(4)
+    for col,(label,val) in zip(cols,[('Current observations',sum(x['health']=='Current observation' for x in health)),('Need attention',sum(x['health'] not in ('Current observation','Not scanned') for x in health)),('Not scanned',sum(x['health']=='Not scanned' for x in health)),('Approved for schedule',sum(x['scheduled'] for x in health))]): col.metric(label,val)
+    st.caption('48-hour source retrieval threshold is an internal monitoring setting, not a regulatory deadline. A current fingerprint does not establish document validity.')
+    region_filter=st.selectbox('Source region',['All']+sorted({x['region'] for x in health}))
+    filtered=[x for x in health if region_filter=='All' or x['region']==region_filter]
+    show_df(filtered); dl('source_health',filtered)
+    st.subheader('Detected changes & baselines')
+    pending=st.checkbox('Pending reviews only',True)
+    view=[e for e in events if (not pending or e['event_id'] not in reviews) and (region_filter=='All' or e['region']==region_filter)]
+    if not view: st.info('No matching observations. Run an approved source scan in PyCharm or GitHub Actions.')
+    for e in reversed(view[-100:]):
         with st.expander(f"{e['kind']} · {e['region']} · {e['source_id']} · {e['detected_at']}"):
             st.write(e['url']); st.write('Review:',reviews.get(e['event_id'],{'decision':'Pending'})); st.json(e)
     st.subheader('EIA hourly regional demand (optional)')
-    market=read(DATA/'market.json',{}); st.caption('EIA-930, hourly energy in MWh; source-reported period labels. Not nodal pricing. Requires free EIA data key in GitHub secrets; not an AI key.')
-    if not market: st.info('No EIA observations collected yet.')
+    market=read(DATA/'market.json',{}); st.caption('EIA-930, energy in MWh per hour; source-reported period labels. Retrieval status is not data recency. No nodal pricing or POI capacity estimate.')
+    st.markdown('[EIA methodology](https://www.eia.gov/electricity/930-content/about.html)')
+    summary=[market_summary(code,market.get(code,{})) for code in ['MISO','ERCO','PJM','SWPP','CISO','NYIS','ISNE']]
+    show_df(summary); dl('eia_summary',summary)
+    if not market: st.info('No EIA observations collected yet. Configure the optional free EIA key; no sample values substituted.')
     else:
-        region=st.selectbox('EIA region code',sorted(market)); entry=market[region]; st.write('Status:',entry.get('status'),'Last attempt:',entry.get('checked_at'))
-        if entry.get('rows'):
+        region=st.selectbox('EIA region code',sorted(market)); entry=market[region]; stats=market_summary(region,entry)
+        st.write('Status:',stats['status'],'Last attempt:',entry.get('checked_at'))
+        if stats['count']:
+            st.caption(f"Latest publisher period: {stats['latest_period']} · missing hours within observed span: {stats['missing_hours']}. No gap filling.")
             df=pd.DataFrame(entry['rows']); st.line_chart(df.set_index('period')['demand_mwh']); show_df(entry['rows']); dl('eia_demand',entry['rows'])
     st.download_button('Download scanner event register',json.dumps(events,indent=2),'events.json','application/json')
 elif page=='Knowledge & review':
     st.header('Controlled knowledge & review'); book,rules=read_rules(); st.write(book['status']); st.write('Revision:',book['revision']); st.markdown('[Official BPM-033 source]('+book['url']+')'); show_df(rules)
+    st.subheader('US research catalog — not regulatory requirements')
+    catalog=read(DATA/'research_catalog.json',[]); evidence=read(DATA/'research_evidence.json',[])
+    region=st.selectbox('Research jurisdiction',['All']+sorted({c['region'] for c in catalog}))
+    sources=read(DATA/'sources.json',[]); topics=catalog_rows(catalog,sources,evidence,region)
+    show_df(topics); dl('research_catalog',topics)
+    for c in catalog:
+        if c['id'] not in {t['topic_id'] for t in topics}: continue
+        with st.expander(c['id']+' · '+c['topic']):
+            st.write(c['task'])
+            for ref in c['references']: st.markdown(f"[{ref['title']}]({ref['url']}) — link researched {ref['checked']}; not a verified requirement")
+            for source in sources:
+                if source['id'] in c['source_ids']: st.markdown(f"[{source['id']}]({source['url']})")
+    st.subheader('Candidate evidence register')
+    if not evidence: st.info('No candidate findings registered. Add public evidence locally using the documented research CLI.')
+    else: show_df(evidence); dl('research_evidence',evidence)
+    st.caption('Evidence checked is a maintainer disposition, not activation. Never commit confidential documents or project information.')
     st.subheader('Maintainer review workflow'); st.write('Review candidate changes in source documents. Record a disposition locally, then commit the review register. Changes never overwrite rules automatically. For an approved rule change, edit the controlled JSON, bump revision, rebuild SQLite, run tests, and submit a reviewed Git commit.')
     st.code('python -m srii.review EVENT_ID --reviewer "Engineer" --decision "Rule change required" --note "Verified source; assess applicability"\npython -m srii.knowledge\npython -m pytest -q',language='bash')
     st.json(read(DATA/'reviews.json',{}))

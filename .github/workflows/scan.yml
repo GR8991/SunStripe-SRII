@@ -1,1 +1,78 @@
 
+name: SRII Market Scanner
+
+"on":
+  push:
+    branches:
+      - main
+      - srii-v0.2.0
+    paths:
+      - '.github/workflows/scan.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1,13 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: srii-scanner
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate scanner configuration
+        run: |
+          python -m json.tool data/sources.json > /dev/null
+          python -m srii.scanner --help
+
+  scan:
+    needs: validate
+    if: ${{ github.event_name != 'push' && github.ref_name == github.event.repository.default_branch && vars.SRII_ENABLE_SCANNER == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run approved source scanner
+        run: python -m srii.scanner --scheduled
+
+      - name: Optional EIA market data
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python -m srii.market
+
+      - name: Save public observations
+        run: |
+          git config user.name "SRII Scanner"
+          git config user.email "srii-scanner@users.noreply.github.com"
+          git add data/scan_state.json data/events.json data/market.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update SRII public source observations"
+            git push
+          else
+            echo "No changes to commit."
+          fi

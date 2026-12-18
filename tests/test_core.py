@@ -83,3 +83,18 @@ def test_market_parse():
     row={'respondent':'MISO','type':'D','period':'2026-12-15T12','value':'95000','value-units':'megawatthours'}
     assert parse({'response':{'data':[row,row]}},'MISO')==[{'period':'2026-12-15T12','region':'MISO','demand_mwh':95000.,'unit':'MWh per hour'}]
     with pytest.raises(ValueError): parse({'response':{'data':[{**row,'value-units':'USD'}]}},'MISO')
+
+def test_scanner_endpoint_change_and_legacy_baseline():
+    s={'id':'demo','region':'MISO','category':'Test','url':'https://example.com/new'}
+    f=lambda _: (digest('same'),'same',[])
+    for old in ({'sha256':digest('same')},{'sha256':digest('same'),'url':'https://example.com/old'}):
+        a,e=scan([s],{'demo':old},[],f,0)
+        assert a['demo']['status']=='Baseline' and a['demo']['url']==s['url']
+        assert e[0]['old_sha256'] is None
+        a,e=scan([s],a,e,f,0)
+        assert a['demo']['status']=='Unchanged' and len(e)==1
+
+
+def test_extract_access_challenge():
+    raw=b'<html><main>Access Denied. You do not have permission to access this website. Please contact your administrator or network provider.</main></html>'
+    with pytest.raises(ValueError,match='Access restricted'): extract(raw,'https://example.com','text/html')

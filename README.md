@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.1.1
+# SunStripe Renewable Integration Intelligence — V0.2.0
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -19,18 +19,18 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 
 1. Create a **private** GitHub repository, e.g. `SunStripe-SRII`. Upload the CONTENTS of this folder at repository root. Include hidden `.github` and `.streamlit` directories (Git CLI or GitHub Desktop recommended). Do not upload the ZIP itself, `.venv`, confidential files or keys.
 2. Commit to the `main` branch. Open https://share.streamlit.io/ and authorize GitHub. Select Create app, choose repository / `main` / `app.py` and use Python 3.12 in advanced settings. Deploy. Configure app access as private, confirm it is not publicly accessible and share only with authorized users. Free hosting resource/access limitations apply.
-3. The scanner workflow is included but its job is disabled by default. Review each source and remove any source that disallows automated access. Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII public-source scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
+3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII public-source scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
 
-## Consolidated release
+## Release V0.2.0
 
-This ZIP combines V0.1.0, four confirmed UI/reporting corrections and the V0.1.1 manual evidence module. It excludes local scan history and private evidence. The user previously reported 31 passing tests on Python 3.14.3; rerun regression tests on this consolidated package and in GitHub CI. See README_V0.1.1_ADDON.md for manual evidence instructions and docs/DEPLOYMENT_CHECKLIST.md for manual upload.
+V0.2.0 preserves the V0.1.1 engineering engine and 10-rule MISO screening book. The new features are source-health classification, per-source schedule approval, retrieval-age and gap summaries for the optional EIA adapter, and a separate US research catalog with evidence disposition. Research findings do not activate engineering rules. Public source observations and private local evidence are not included in this clean package. The previous 31-test result was user-reported for V0.1.1; see docs/test_results.txt for the V0.2.0 checks and limitations. See docs/DEPLOYMENT_CHECKLIST.md for upgrading the existing repository without losing scan history and README_V0.1.1_ADDON.md for manual evidence instructions.
 
 ## Implemented scope
 
 - Project screening for grid-connected campus, standalone storage, renewable and hybrid scenarios.
-- 10 source-based MISO BPM-033 screening records; project enforceability, local criteria and exemptions remain unresolved. Other jurisdictions have monitoring entries only.
+- 10 source-based MISO BPM-033 screening records; project enforceability, local criteria and exemptions remain unresolved. Other jurisdictions have research topics and source directories, but no encoded requirements.
 - Electrical steady-state scenarios, aggregate transformer normal/N-1 screening, BESS energy/PCS apparent-power limits, ideal step-ramp analytical calculation.
 - Chronological load/BESS ramp screening and export-only renewable curtailment recovery (CSV or labeled synthetic demo). Enforces battery energy and power, reports unavoidable POI/ramp violations. No forecasting or economic optimization.
 - Downloadable Markdown and JSON assessments with deterministic SHA-256, CSV calculation tables and chronological results.
@@ -39,7 +39,7 @@ This ZIP combines V0.1.0, four confirmed UI/reporting corrections and the V0.1.1
 
 ## Scanner and maintenance
 
-Run `python -m srii.scanner --source miso-bpm` to test one source, or `python -m srii.scanner` for all configured endpoints. See `data/sources.json`. Honor source access terms/robots policy; review registry before enabling scheduled scanning and remove sources that disallow automated access. No authentication bypass, redirects, recursive crawling or unrestricted fetching. The scanner checks registered pages/PDFs only; a directory link may need manually registering as a new source. JavaScript-rendered pages, scans requiring OCR, redirected URLs, blocking, oversized files and changed site layouts require manual action. It hashes extracted text and relevant links, not the raw document; PDF extraction limited to 150 pages and file size 15 MB. It stores metadata and a 25-word sample, not full publisher documents. Hash changes can be cosmetic and diffs are short previews, not full clause comparisons. No changes to the rules are automatic. Last 1,000 events retained; archive externally for long-term history. Git history retains prior committed observations. In the prior local user run, 10/15 endpoints succeeded; five remained unresolved. This clean package has no local scan history, and live connectivity from the cloud is unverified.
+After verifying access permission, run `python -m srii.scanner --source miso-bpm` to test one source. Multiple --source options select multiple approved-for-this-run sources. The legacy no-argument command scans all configured endpoints; prefer explicit selection. Run `python -m srii.scanner --scheduled` to test the scheduled allowlist; no entries are enabled by default. Unknown IDs are rejected instead of silently skipped. See `data/sources.json`. Honor source access terms/robots policy; review registry before enabling scheduled scanning and remove sources that disallow automated access. No authentication bypass, redirects, recursive crawling or unrestricted fetching. The scanner checks registered pages/PDFs only; a directory link may need manually registering as a new source. JavaScript-rendered pages, scans requiring OCR, redirected URLs, blocking, oversized files and changed site layouts require manual action. It hashes extracted text and relevant links, not the raw document; PDFs exceeding 150 pages require manual review; file size limited to 15 MB. It stores metadata and a 25-word sample, not full publisher documents. Hash changes can be cosmetic and diffs are short previews, not full clause comparisons. No changes to the rules are automatic. Last 1,000 events retained; archive externally for long-term history. A successful scan is not a verified regulation. A changed URL or legacy baseline without recorded URL establishes a new baseline on the next successful scan. Git history retains prior committed observations. In the prior local user run, 10/15 endpoints succeeded; five remained unresolved. This clean package has no local scan history, and live connectivity from the cloud is unverified.
 
 Review events from the dashboard, then locally use:
 
@@ -48,6 +48,24 @@ Review events from the dashboard, then locally use:
 ```
 
 Other decisions: `Reviewed - no rule change`, `Dismissed`. Commit `data/reviews.json`. To change an actual rule, independently verify source, clause, applicability, effective date and tariff; edit `data/rules.json`, bump revision, rebuild SQLite, run tests, review and commit both files. The prototype only interprets the two classification thresholds; the published ramp value is reference information, and the user-entered ramp target is explicit and independent. New rules may require code and test changes, not just a new JSON row. Do not silently replace historical versions. Rule data is paraphrased and source-linked; no restricted full standards included.
+
+## US research catalog and evidence workflow
+
+The 15-topic catalog provides a starting research plan for MISO, ERCOT, PJM, SPP, CAISO, NYISO, ISO-NE, non-RTO utilities and USA-wide sources. The supplemental publisher links were researched on 2026-12-18; their document contents and current enforceability have not been qualified for project screening. Other registry URLs are inherited from V0.1.1. The catalog is not a comprehensive set of regulations. PJM Data Miner identifies internal-use and redistribution restrictions; do not republish its data without applicable permission. MISO market reports and Data Exchange are documented future price-adapter options, not active ingestion.
+
+Only enter public, nonconfidential paraphrases in the research register. Keep source files private using the separate manual evidence module. Example command template (replace each placeholder with independently checked public evidence):
+
+```powershell
+python -m srii.research add --topic ERCOT-LL --url "https://example.com/public-document" --title "Verified document title" --revision "Revision or published date" --clause "Section / page" --observed "2026-12-18" --finding "Your paraphrased finding"
+python -m srii.research list
+python -m srii.research review EVIDENCE_ID --reviewer "Engineer" --decision "Evidence checked" --note "Verified revision and section; evaluate project applicability separately"
+```
+
+The example is not actual ERCOT evidence; do not run it verbatim. The review action is a maintainer assertion; it does not verify publisher authenticity, enforceability or engineering applicability. A controlled rulebook revision, independent review and regression tests are still required before activating a new engineering rule. No automatic regulatory interpretation occurs.
+
+## Market observations
+
+The optional existing EIA-930 adapter retrieves up to 168 returned hourly observations per region. Its dashboard now reports latest publisher period, count, missing intervals within the observed span, latest/peak/mean demand, sum of observed hourly energy and retrieval timestamp. The 24-hour retrieval freshness and 48-hour source-monitor thresholds are internal settings, not source guarantees or regulatory limits. Retrieval freshness does not establish that publisher periods are recent. There is no artificial gap filling, no price data, and no inference about local grid capacity. If a retrieval fails, retained data is explicitly labeled.
 
 ## Benchmark / model limitations
 
@@ -61,6 +79,7 @@ No external AI services. Core inputs held in Streamlit session, not stored in Gi
 
 - MISO BPM-033 published 2026-12-04: https://cdn.misoenergy.org/BPM-033%20Large%20Loads800387.pdf (sections 2.3, 5.2.3, 10.4–10.5 and related sections; tariff enforceability unverified).
 - MISO BPM registry: https://www.misoenergy.org/legal/rules-manuals-and-agreements/business-practice-manuals/
+- EIA-930 methodology: https://www.eia.gov/electricity/930-content/about.html
 - EIA API documentation: https://www.eia.gov/opendata/documentation.php
 - Streamlit deployment: https://docs.streamlit.io/deploy/streamlit-community-cloud
 - GitHub Actions billing: https://docs.github.com/en/actions/concepts/billing-and-usage
