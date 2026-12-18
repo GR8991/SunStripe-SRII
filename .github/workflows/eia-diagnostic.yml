@@ -1,0 +1,81 @@
+
+name: SRII EIA API Diagnostic
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install -r requirements.txt
+
+      - name: Test EIA connection
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import requests
+          from srii.market import URL, parse
+
+          key = os.getenv("EIA_API_KEY", "")
+
+          print("API key configured:", bool(key))
+          if not key:
+              raise SystemExit("Missing API key")
+
+          print("Surrounding whitespace:", key != key.strip())
+
+          params = {
+              "api_key": key,
+              "frequency": "hourly",
+              "data[0]": "value",
+              "facets[respondent][]": "MISO",
+              "facets[type][]": "D",
+              "sort[0][column]": "period",
+              "sort[0][direction]": "desc",
+              "length": 168
+          }
+
+          try:
+              response = requests.get(
+                  URL, params=params,
+                  timeout=30,
+                  allow_redirects=False
+              )
+          except requests.RequestException:
+              raise SystemExit("Network request failed") from None
+
+          print("HTTP status:", response.status_code)
+
+          if response.status_code != 200:
+              raise SystemExit("EIA request unsuccessful")
+
+          payload = response.json()
+          rows = payload.get("response", {}).get("data", [])
+
+          print("Returned records:", len(rows))
+
+          if rows:
+              print("Unit:", rows[0].get("value-units"))
+              print("Period:", rows[0].get("period"))
+              print("Region:", rows[0].get("respondent"))
+              print("Data type:", rows[0].get("type"))
+
+          try:
+              validated = parse(payload, "MISO")
+              print("Validated records:", len(validated))
+          except Exception as exc:
+              print("Validation error type:", type(exc).__name__)
+              raise SystemExit("Response validation failed") from None
+          PY
