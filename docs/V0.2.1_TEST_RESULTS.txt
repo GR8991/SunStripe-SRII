@@ -1,0 +1,11 @@
+SRII V0.2.1 local release checks
+PASS: 11 new dependency-free market-history tests.
+PASS: 11 existing dependency-free intelligence regression tests (including benchmark engine).
+PASS: Python compile check for app.py, srii and tests.
+PASS: scan.yml YAML parse, expected triggers and verify step.
+PASS: engineering.py, market.py and data directory unchanged from clean V0.2.0 baseline.
+PENDING: Full GitHub pytest run, including 2 new Streamlit UI tests.
+Expected total: 58 tests (45 previously user-confirmed + 13 new).
+PENDING: Live EIA retrieval and archive persistence on main; Streamlit deployment smoke test.
+Local environment lacks pytest, Streamlit and scanner HTTP dependencies.
+No live API key was used; archive tests use synthetic data only.
