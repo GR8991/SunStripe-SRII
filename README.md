@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.2.1
+# SunStripe Renewable Integration Intelligence — V0.2.2
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -22,6 +22,10 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII Market Scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
+
+## Release V0.2.2 — historical backfill and seasonal demand
+
+See [docs/V0.2.2_UPGRADE.md](docs/V0.2.2_UPGRADE.md) for the GitHub-only upgrade. A new manually triggered EIA workflow fills missing hours over a rolling 30-, 90- or 365-day common region window. It uses the existing EIA key and versioned monthly archive; it never overwrites previously archived observations or the current market snapshot. The historical workspace adds calendar, seasonal and UTC hourly profiles, P95 demand and explicit coverage context; incomplete periods remain clearly labelled. This is a public demand dataset, not hourly price, local capacity or grid compliance evidence. Existing scan schedule and engineering engine are unchanged.
 
 ## Release V0.2.1 — historical market intelligence
 
