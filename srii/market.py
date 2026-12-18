@@ -11,10 +11,12 @@ def parse(payload,region):
     records=payload['response']['data']; out={}
     for r in records:
         if r.get('respondent')!=region or r.get('type')!='D' or r.get('value') is None: continue
-        value=float(r['value']); period=r['period']; datetime.fromisoformat(period)
+        value=float(r['value']); period=r['period']; t=datetime.fromisoformat(period)
+        if 'T' not in period or t.minute or t.second or t.microsecond: raise ValueError('Unexpected EIA period format')
         if not math.isfinite(value) or value<0: continue
         unit=r.get('value-units','')
         if unit.lower() not in ('megawatthours','megawatt hours','mwh'): raise ValueError('Unexpected EIA units')
+        if period in out and out[period]['demand_mwh']!=value: raise ValueError('Conflicting duplicate EIA period')
         out[period]={'period':period,'region':region,'demand_mwh':value,'unit':'MWh per hour'}
     if not out: raise ValueError('No validated demand observations')
     return sorted(out.values(),key=lambda x:x['period'])
@@ -31,7 +33,9 @@ def main():
     key=os.getenv('EIA_API_KEY'); path=DATA/'market.json'; state=read(path,{})
     if not key: print('EIA API key not configured; market demand ingestion skipped.'); return
     for region in REGIONS:
-        try: state[region]={'status':'Success','checked_at':now(),'rows':fetch(region,key)}
-        except Exception as exc: state[region]={**state.get(region,{}),'status':'Error','checked_at':now(),'error':type(exc).__name__}
+        try:
+            rows=fetch(region,key); stamp=now(); state[region]={'status':'Success','checked_at':stamp,'last_success':stamp,'rows':rows}
+        except Exception as exc:
+            old=state.get(region,{}); state[region]={**old,'last_success':old.get('last_success') or (old.get('checked_at') if old.get('status')=='Success' else None),'status':'Error','checked_at':now(),'error':type(exc).__name__}
     atomic_json(path,state); print('EIA demand status:',{k:v['status'] for k,v in state.items()})
 if __name__=='__main__': main()
