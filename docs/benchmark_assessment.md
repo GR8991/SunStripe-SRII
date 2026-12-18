@@ -3,7 +3,7 @@
 Preliminary screening only; compliance and interconnection not demonstrated
 
 Rule revision: 2026-12-16-p0
-Assessment SHA-256: e1dcb6eca13b5d66beff5fcec6c91bc1b96243c1bfe968dd9c8f92697db1dc65
+Assessment SHA-256: e625e9a16e558e1b4c55b1641bcfc2a879b9495c768c5dd405fa955eeeb7f98f
 
 ## Project inputs and assumptions
 - region: MISO

@@ -1,15 +1,27 @@
-SRII V0.1.1 consolidated package — 2026-12-18
+SRII V0.2.0 — build verification, 2026-12-18
 
-Prior user-reported regression evidence:
-- 26/26 passed after the four V0.1.0 corrections.
-- 31/31 passed after the V0.1.1 manual evidence add-on.
-- Live local scanner: 10/15 successful endpoints, 5 unresolved.
-These are prior reports from the user's Windows environment, not a new test execution.
+V0.1.1 user-reported baseline: 31 pytest cases passed in the user's Windows environment.
+Previous user scanner run: 10 of 15 endpoints succeeded; remaining five unresolved.
+These are historical results, not new tests or fresh scans.
 
-Fresh consolidation checks (Python 3.12.16):
-PASS: compileall for app.py, srii and tests.
-PASS: original MISO benchmark fields identical except version and corresponding SHA-256.
-PASS: deterministic assessment, 10-rule SQLite integrity, explicit import-limit exceedance.
-PASS: regulatory CSV export preserves optional timing fields; electrical and ramp CSV exports and empty CSV checked.
-PASS: source registry and database preserved without changes from original archive.
-Full pytest suite and Streamlit AppTest not re-executed here: pytest, Streamlit and some scanner dependencies are unavailable in this build environment. Re-run in your PyCharm environment or GitHub CI. No new live external scans or cloud deployments were performed.
+Fresh local checks (Python 3.12.16):
+PASS — 11/11 standard-library unittest cases in tests/test_intelligence.py:
+- scheduled source opt-in, unknown/duplicate selection
+- current, stale, legacy, changed endpoint and never-scanned status
+- error classification, retained prior success, pending review count
+- market gaps, retained observations on failure, stale retrieval, empty/invalid data
+- catalog integrity and controlled candidate disposition without rule activation
+- benchmark engineering outputs and deterministic report
+PASS — compileall for app.py, srii and tests.
+PASS — byte-identical engineering.py and data/rules.json versus V0.1.1.
+PASS — benchmark report comparison: all fields identical except version and checksum.
+PASS — SQLite database rebuilt; 10 MISO screening records retained.
+
+NOT RUN — full pytest suite (45 expected cases including new tests) and Streamlit AppTest:
+pytest, Streamlit and some HTTP/HTML scanner dependencies are unavailable here.
+The new scanner/EIA network code has not been live-tested. Mock scanner tests are
+included but not executed here. Run the full suite in PyCharm or GitHub Actions.
+No requests to scanner endpoints, no EIA data-key test, no change to GitHub or app.
+New publisher links in research_catalog.json were located by web research; they
+are reference links, not newly validated requirements. No regulatory rule added.
+All 15 scheduled flags false, private evidence omitted, source/market logs empty.
