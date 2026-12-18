@@ -1,0 +1,5 @@
+SRII V0.2.1 — incremental upgrade only.
+Read UPLOAD_TO_REPO/docs/V0.2.1_UPGRADE.md.
+Do not upload this ZIP, SCAN_WORKFLOW.txt or START_HERE.txt into GitHub.
+Paste SCAN_WORKFLOW.txt into .github/workflows/scan.yml using the GitHub browser editor.
+Do not replace data/, API secrets, tests.yml or eia-diagnostic.yml.
