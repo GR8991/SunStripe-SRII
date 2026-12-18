@@ -1,0 +1,113 @@
+import json, io
+from dataclasses import asdict, replace
+from pathlib import Path
+import pandas as pd
+import streamlit as st
+from srii.engineering import Project, dispatch, renewable_dispatch
+from srii.knowledge import DATA, read_rules
+from srii.reporting import report, markdown, csv_bytes
+from srii.scanner import read
+
+st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.1.1</p></div>''',unsafe_allow_html=True)
+page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Knowledge & review','Deployment & limitations'])
+st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
+if 'project' not in st.session_state: st.session_state.project=Project()
+p=st.session_state.project
+
+def show_df(rows): st.dataframe(pd.DataFrame(rows),width='stretch',hide_index=True)
+def dl(name,rows): st.download_button('Download '+name,csv_bytes(rows),name+'.csv','text/csv',key=name)
+def get_profile(upload,columns):
+    if upload.size>10_000_000: raise ValueError('CSV file exceeds 10 MB')
+    frame=pd.read_csv(upload)
+    if any(c not in frame for c in columns): raise ValueError('Required CSV columns: '+', '.join(columns))
+    if len(frame)>100000: raise ValueError('Maximum 100,000 rows')
+    vals=frame[columns].apply(pd.to_numeric,errors='raise')
+    if 'timestamp' in frame:
+        t=pd.to_datetime(frame.timestamp,errors='raise',utc=True); dif=t.diff().dropna().dt.total_seconds()/60
+        if len(dif) and (dif<=0).any(): raise ValueError('Timestamps must be strictly increasing')
+        if len(dif) and not (abs(dif-dif.iloc[0])<1e-7).all(): raise ValueError('Timestamps must be uniformly spaced')
+        detected=float(dif.iloc[0]) if len(dif) else None
+    else: detected=None
+    return vals,detected
+
+if page=='Overview':
+    book,rules=read_rules(); sources=read(DATA/'sources.json',[]); state=read(DATA/'scan_state.json',{}); events=read(DATA/'events.json',[]); reviews=read(DATA/'reviews.json',{})
+    cols=st.columns(4)
+    for c,(label,val) in zip(cols,[('Registered sources',len(sources)),('Published MISO screening rules',len(rules)),('Sources with successful scan',sum(bool(x.get('last_success')) for x in state.values())),('Review items',sum(e['event_id'] not in reviews for e in events))]): c.metric(label,val)
+    st.subheader('Engineering workspace'); st.write('Configure a project, screen MISO applicability, calculate electrical ratings and BESS limits, test chronological ramp control or renewable curtailment recovery, and export a reproducible report.')
+    st.info('Other jurisdictions have monitored source directories but no encoded regulatory requirements in this release. Scanner starts empty; no live data is fabricated.')
+    show_df([{'Module':'MISO large load screening','Status':'Implemented — source-based screening only'},{'Module':'Electrical / BESS calculations','Status':'Implemented — preliminary'},{'Module':'Chronological ramp & renewable dispatch','Status':'Implemented — simplified greedy controller'},{'Module':'Market / regulation monitoring','Status':'Implemented — change detection, not full numeric market ingestion'},{'Module':'OEM / utility database, optimization, GridVerify','Status':'Future work'}])
+elif page=='Project assessment':
+    st.header('Project configuration & assessment'); st.caption('All pre-filled values are illustrative benchmark assumptions. Confirm or edit before use. 500 MW means total facility load, excluding BESS charging; generation is coincident AC output. No actual project approval is implied.')
+    with st.form('project_input_form'):
+        a,b,c=st.columns(3)
+        region=a.selectbox('Region',['MISO','ERCOT','PJM','SPP','CAISO','NYISO','ISO-NE','Non-RTO utility'],index=['MISO','ERCOT','PJM','SPP','CAISO','NYISO','ISO-NE','Non-RTO utility'].index(p.region)); tech=b.selectbox('Technology',['AI Data Center + BESS','Standalone BESS','Solar PV + BESS','Wind + BESS','Solar PV','Wind','Hybrid'],index=['AI Data Center + BESS','Standalone BESS','Solar PV + BESS','Wind + BESS','Solar PV','Wind','Hybrid'].index(p.technology)); utility=c.text_input('Utility / transmission owner',p.utility)
+        load=a.number_input('Facility demand MW',0.,value=float(p.load_mw)); gen=b.number_input('Coincident generation MW',0.,value=float(p.generation_mw)); it=c.number_input('IT equipment MW (−1 = unknown)',-1.,value=float(p.it_mw if p.it_mw is not None else -1))
+        poi=a.number_input('POI kV',.1,value=float(p.poi_kv)); mv=b.number_input('MV bus kV',.1,value=float(p.mv_kv)); pf=c.number_input('Assumed net PF',.01,1.,float(p.pf))
+        bm=a.number_input('BESS AC MW',0.,value=float(p.bess_mw)); be=b.number_input('BESS nominal DC MWh',0.,value=float(p.bess_mwh)); pcs=c.number_input('PCS MVA',0.,value=float(p.pcs_mva))
+        smin=a.number_input('Minimum SOC %',0.,100.,float(p.soc_min*100)); smax=b.number_input('Maximum SOC %',0.,100.,float(p.soc_max*100)); sini=c.number_input('Initial SOC %',0.,100.,float(p.soc_initial*100))
+        ec=a.number_input('Charge efficiency %',.1,100.,float(p.eta_charge*100)); ed=b.number_input('Discharge efficiency %',.1,100.,float(p.eta_discharge*100)); soh=c.number_input('SOH %',.1,100.,float(p.soh*100))
+        imp=a.number_input('Proposed import limit MW',0.,value=float(p.import_limit_mw)); exp=b.number_input('Proposed export limit MW',0.,value=float(p.export_limit_mw)); loss=c.number_input('Assumed fixed losses MW',0.,value=float(p.loss_mw))
+        nt=a.number_input('Transformer count',1,value=int(p.transformers)); tm=b.number_input('Each transformer MVA',.1,value=float(p.transformer_mva)); ramp=c.number_input('Internal ramp target MW/min',.1,value=float(p.ramp_target))
+        coord=a.selectbox('Qualifying coordinated transmission load at one substation?', ['Unknown','Yes','No'],index=['Unknown','Yes','No'].index(p.coordinated)); scd=b.text_input('Service commencement date (if known)',p.service_date); c.caption('Grid connected only; tariff review unresolved in this release.')
+        submitted=st.form_submit_button('Run engineering assessment',type='primary')
+    if submitted:
+        try:
+            p=Project(region=region,technology=tech,load_mw=load,it_mw=None if it<0 else it,generation_mw=gen,poi_kv=poi,mv_kv=mv,bess_mw=bm,bess_mwh=be,pf=pf,soc_min=smin/100,soc_max=smax/100,soc_initial=sini/100,eta_charge=ec/100,eta_discharge=ed/100,soh=soh/100,import_limit_mw=imp,export_limit_mw=exp,transformers=nt,transformer_mva=tm,pcs_mva=pcs,loss_mw=loss,ramp_target=ramp,coordinated=coord,utility=utility,service_date=scd).validate(); st.session_state.project=p; st.session_state.assessed=True
+        except ValueError as ex: st.error(str(ex)); st.stop()
+    if st.session_state.get('assessed'):
+        r=report(p); st.warning(r['verdict']); st.write(r['classification']); cols=st.columns(3); cols[0].metric('Usable AC energy',f"{r['battery']['usable_ac_mwh']:.2f} MWh"); cols[1].metric('N−1 transformer capacity',f'{(p.transformers-1)*p.transformer_mva:.1f} MVA'); cols[2].metric('Max charging-case net import',f"{r['electrical'][2]['net_mw']:.2f} MW")
+        for title,key in [('Electrical scenarios','electrical'),('Published regulatory screening','regulatory_screening'),('Ideal ramp step screening','ideal_ramp_steps')]:
+            st.subheader(title); show_df(r[key]); dl(key,r[key])
+        st.subheader('Study candidates & risks'); st.write('\n'.join('- '+x for x in r['study_candidates']+r['risks_and_limitations']))
+        st.download_button('Download engineering report (Markdown)',markdown(r),'SRII_Assessment.md','text/markdown'); st.download_button('Download reproducible assessment (JSON)',json.dumps(r,indent=2),'SRII_Assessment.json','application/json')
+    else: st.info('Submit the configuration to generate the assessment.')
+elif page in ['Load & ramp analysis','Renewable + BESS']:
+    is_load=page=='Load & ramp analysis'; st.header(page); st.caption('Uses the last submitted project settings, or the illustrative benchmark defaults. Interval averages, not EMT or measured SCADA endpoint compliance.')
+    st.write(f'BESS {p.bess_mw} MW / {p.bess_mwh} MWh · SOC {p.soc_min*100:.0f}–{p.soc_max*100:.0f}% · Import/export {p.import_limit_mw}/{p.export_limit_mw} MW · Ramp target {p.ramp_target} MW/min')
+    if not is_load: st.info('Renewable mode: no campus load, no grid charging, no fixed losses, greedy surplus capture. Change export limit in Project assessment first.')
+    use_demo=st.checkbox('Use explicitly synthetic demonstration profile',True)
+    cols=['load_mw','generation_mw'] if is_load else ['generation_mw']; up=None if use_demo else st.file_uploader('CSV: '+', '.join(cols)+'; optional timestamp column',type='csv')
+    dt=st.number_input('Interval minutes — confirm',.01,1440.,1. if is_load else 60.)
+    if use_demo:
+        frame=pd.DataFrame({'load_mw':[300]*5+[400]*10+[250]*10+[500]*10,'generation_mw':[0]*35}) if is_load else pd.DataFrame({'generation_mw':[0,25,70,110,150,130,80,40,10,0]}); st.caption('Synthetic profile only; not market or customer data.')
+    elif up:
+        try:
+            frame,detected=get_profile(up,cols)
+            if detected is not None and abs(detected-dt)>1e-7: st.error(f'Timestamp spacing {detected} min differs from entered interval.'); st.stop()
+        except Exception as e: st.error(str(e)); st.stop()
+    else: st.stop()
+    if st.button('Run chronological screening',type='primary'):
+        try:
+            rows=dispatch(p,frame.load_mw.tolist(),frame.generation_mw.tolist(),dt) if is_load else renewable_dispatch(p,frame.generation_mw.tolist(),dt)
+            df=pd.DataFrame(rows); st.line_chart(df[['load_mw','grid_mw','bess_mw']] if is_load else df[['generation_mw','export_mw','curtailed_mw']]); st.line_chart(df[['soc_pct']]); c=st.columns(3)
+            if is_load:
+                c[0].metric('Import exceedance intervals',int((df.import_excess_mw>1e-7).sum())); c[1].metric('Export exceedance intervals',int((df.export_excess_mw>1e-7).sum())); c[2].metric('Ramp target exceedance intervals',int((df.ramp_excess_mw_min>1e-7).sum()))
+            else:
+                c[0].metric('Baseline curtailed MWh',f'{df.baseline_curtailed_mw.sum()*dt/60:.2f}'); c[1].metric('Remaining curtailed MWh',f'{df.curtailed_mw.sum()*dt/60:.2f}'); c[2].metric('Export MWh',f'{df.export_mw.sum()*dt/60:.2f}')
+            st.caption(f"Maximum storage energy balance residual: {df.energy_balance_error_mwh.abs().max():.3g} MWh. First interval ramp not evaluated."); show_df(rows); dl('chronological_results',rows)
+        except ValueError as e: st.error(str(e))
+elif page=='Market scanner':
+    st.header('Market & regulatory source monitor'); st.caption('Scheduled GitHub Actions is disabled by default until the source registry is reviewed and enabled. No live results until first successful run. Baselines are not new market developments; changed fingerprints require review.')
+    sources=read(DATA/'sources.json',[]); state=read(DATA/'scan_state.json',{}); events=read(DATA/'events.json',[]); reviews=read(DATA/'reviews.json',{})
+    show_df([{**s,'status':state.get(s['id'],{}).get('status','Not run'),'last_success':state.get(s['id'],{}).get('last_success','Never'),'last_attempt':state.get(s['id'],{}).get('last_attempt','Never'),'error':state.get(s['id'],{}).get('error','')} for s in sources]); st.subheader('Detected changes & baselines')
+    if not events: st.info('No observations recorded. Run the scanner workflow in GitHub Actions or run python -m srii.scanner locally.')
+    for e in reversed(events[-100:]):
+        with st.expander(f"{e['kind']} · {e['region']} · {e['source_id']} · {e['detected_at']}"):
+            st.write(e['url']); st.write('Review:',reviews.get(e['event_id'],{'decision':'Pending'})); st.json(e)
+    st.subheader('EIA hourly regional demand (optional)')
+    market=read(DATA/'market.json',{}); st.caption('EIA-930, hourly energy in MWh; source-reported period labels. Not nodal pricing. Requires free EIA data key in GitHub secrets; not an AI key.')
+    if not market: st.info('No EIA observations collected yet.')
+    else:
+        region=st.selectbox('EIA region code',sorted(market)); entry=market[region]; st.write('Status:',entry.get('status'),'Last attempt:',entry.get('checked_at'))
+        if entry.get('rows'):
+            df=pd.DataFrame(entry['rows']); st.line_chart(df.set_index('period')['demand_mwh']); show_df(entry['rows']); dl('eia_demand',entry['rows'])
+    st.download_button('Download scanner event register',json.dumps(events,indent=2),'events.json','application/json')
+elif page=='Knowledge & review':
+    st.header('Controlled knowledge & review'); book,rules=read_rules(); st.write(book['status']); st.write('Revision:',book['revision']); st.markdown('[Official BPM-033 source]('+book['url']+')'); show_df(rules)
+    st.subheader('Maintainer review workflow'); st.write('Review candidate changes in source documents. Record a disposition locally, then commit the review register. Changes never overwrite rules automatically. For an approved rule change, edit the controlled JSON, bump revision, rebuild SQLite, run tests, and submit a reviewed Git commit.')
+    st.code('python -m srii.review EVENT_ID --reviewer "Engineer" --decision "Rule change required" --note "Verified source; assess applicability"\npython -m srii.knowledge\npython -m pytest -q',language='bash')
+    st.json(read(DATA/'reviews.json',{}))
+else:
+    st.header('Deployment & limitations'); st.markdown((Path(__file__).parent/'README.md').read_text(encoding='utf-8'))
