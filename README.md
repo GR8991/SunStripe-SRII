@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.2.0
+# SunStripe Renewable Integration Intelligence — V0.2.1
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -19,9 +19,13 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 
 1. Create a **private** GitHub repository, e.g. `SunStripe-SRII`. Upload the CONTENTS of this folder at repository root. Include hidden `.github` and `.streamlit` directories (Git CLI or GitHub Desktop recommended). Do not upload the ZIP itself, `.venv`, confidential files or keys.
 2. Commit to the `main` branch. Open https://share.streamlit.io/ and authorize GitHub. Select Create app, choose repository / `main` / `app.py` and use Python 3.12 in advanced settings. Deploy. Configure app access as private, confirm it is not publicly accessible and share only with authorized users. Free hosting resource/access limitations apply.
-3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII public-source scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
+3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII Market Scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
+
+## Release V0.2.1 — historical market intelligence
+
+Existing installations: apply only the upgrade files documented in [docs/V0.2.1_UPGRADE.md](docs/V0.2.1_UPGRADE.md). Do not replace the existing data folder, API key, rules, or other workflows. The new historical workspace retains unique observed EIA-930 hours in Git-tracked monthly CSV files, preserves received value revisions, and reports common-window coverage, observed demand statistics and adjacent-hour changes. No extra key, paid service or AI. The current working EIA adapter is unchanged. Archive accumulation starts with the existing rolling snapshot; earlier unarchived observations are not automatically backfilled.
 
 ## Release V0.2.0
 
