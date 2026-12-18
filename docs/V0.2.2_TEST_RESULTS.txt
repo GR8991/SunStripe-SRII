@@ -1,0 +1,19 @@
+SRII V0.2.2 local release checks
+
+PASS: 16 new backfill and seasonal analytics tests (standard library, fake API).
+PASS: full simulated 365-day fill across seven regions, 61,320 distinct
+      observations, 35 bounded initial queries, archive readback verification.
+PASS: duplicate prevention, existing rows and snapshot preservation, failed
+      authorization and partial coverage, UTC calendar boundaries, P95.
+PASS: 11 V0.2.1 history regression tests.
+PASS: 11 existing intelligence/benchmark regression tests.
+PASS: Python compile check for app.py, srii and tests.
+PASS: backfill.yml YAML parse and manual trigger/shared concurrency check.
+PASS: existing engineering.py, market.py, market_history.py, scan.yml and
+      data/ unchanged from V0.2.1 baseline.
+PENDING: complete GitHub pytest run (expected 75 tests, comprising 58
+      previously confirmed plus 16 new core tests and one new Streamlit UI).
+PENDING: live EIA date-range/backfill verification, GitHub commit and Streamlit
+      seasonal dashboard smoke tests. Local environment lacks Streamlit,
+      pytest and requests; no real API key or live EIA backfill used.
+All synthetic observations used in tests are temporary and not included.

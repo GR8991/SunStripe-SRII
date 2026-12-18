@@ -10,9 +10,10 @@ from srii.scanner import read
 from srii.intelligence import source_health, market_summary
 from srii.research import catalog_rows
 from srii.market_history import REGIONS, read_history, hour, metrics, weekly_growth, window
+from srii.seasonal import calendar_groups
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
-st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.1</p></div>''',unsafe_allow_html=True)
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.2</p></div>''',unsafe_allow_html=True)
 page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
@@ -128,6 +129,14 @@ elif page=='Historical market intelligence':
     try:
         history=read_history(DATA)
         market=read(DATA/'market.json',{})
+        backfill=read(DATA/'eia_backfill_status.json',{})
+        if backfill:
+            st.write(f"Latest manual backfill: {backfill.get('status','Unknown')} · {backfill.get('requested_days','?')} days · {backfill.get('start_utc','?')} to {backfill.get('end_utc','?')} UTC")
+            if backfill.get('status')!='Success':
+                st.warning('Backfill incomplete. Existing observations are retained; inspect the per-region coverage below.')
+            show_df([{'Region':r,**{k:v for k,v in item.items() if k!='errors'}} for r,item in backfill.get('regions',{}).items()])
+        else:
+            st.info('Optional historical backfill has not run. Use SRII EIA Historical Backfill in GitHub Actions after deployment.')
         show_df([{'Region':r,'Latest ingestion status':market.get(r,{}).get('status','Not scanned'),
                   'Last successful retrieval (UTC)':market.get(r,{}).get('last_success'),
                   'First archived hour':history[r][0]['period'] if history[r] else None,
@@ -156,28 +165,52 @@ elif page=='Historical market intelligence':
             st.write('Latest seven-day mean demand change vs preceding seven days:', 'N/A — two complete consecutive windows required' if growth is None else f'{growth:+.2f}%')
             selected=window(history[region],end,days)
             if selected:
-                # Plot only contiguous observations; explicit gaps remain null.
-                df=pd.DataFrame(selected)
-                df['UTC hour']=pd.to_datetime(df['period'],format='%Y-%m-%dT%H',utc=True)
-                grid=pd.date_range(start,end,freq='h')
-                chart=df.set_index('UTC hour')['demand_mwh'].reindex(grid).rename('Mean demand (MW)')
-                chart.index.name='UTC hour'
-                import altair as alt
-                chart_frame=chart.rename_axis('UTC hour').reset_index()
-                chart_frame['Segment']=chart_frame['Mean demand (MW)'].isna().cumsum()
-                chart_frame=chart_frame.dropna(subset=['Mean demand (MW)'])
-                chart_frame['UTC label']=chart_frame['UTC hour'].dt.strftime('%Y-%m-%d %H:%M')
-                st.altair_chart(alt.Chart(chart_frame).mark_line(point=True).encode(
-                    x=alt.X('UTC hour:T',scale=alt.Scale(type='utc'),title='UTC hour ending'),
-                    y=alt.Y('Mean demand (MW):Q',title='Hourly mean demand (MW)'),
-                    detail='Segment:N',tooltip=[alt.Tooltip('UTC label:N',title='Publisher hour (UTC)'), 'Mean demand (MW):Q']
-                ),width='stretch')
-                st.caption('Missing hours remain null. The plotted values are hourly averages, not instantaneous ramps.')
-                show_df(selected); dl('eia_historical_hourly',selected)
+                if days<=30:
+                    # Plot only contiguous observations; explicit gaps remain null.
+                    df=pd.DataFrame(selected)
+                    df['UTC hour']=pd.to_datetime(df['period'],format='%Y-%m-%dT%H',utc=True)
+                    grid=pd.date_range(start,end,freq='h')
+                    chart=df.set_index('UTC hour')['demand_mwh'].reindex(grid).rename('Mean demand (MW)')
+                    chart.index.name='UTC hour'
+                    import altair as alt
+                    chart_frame=chart.rename_axis('UTC hour').reset_index()
+                    chart_frame['Segment']=chart_frame['Mean demand (MW)'].isna().cumsum()
+                    chart_frame=chart_frame.dropna(subset=['Mean demand (MW)'])
+                    chart_frame['UTC label']=chart_frame['UTC hour'].dt.strftime('%Y-%m-%d %H:%M')
+                    st.altair_chart(alt.Chart(chart_frame).mark_line(point=True).encode(
+                        x=alt.X('UTC hour:T',scale=alt.Scale(type='utc'),title='UTC hour ending'),
+                        y=alt.Y('Mean demand (MW):Q',title='Hourly mean demand (MW)'),
+                        detail='Segment:N',tooltip=[alt.Tooltip('UTC label:N',title='Publisher hour (UTC)'), 'Mean demand (MW):Q']
+                    ),width='stretch')
+                    st.caption('Missing hours remain null. The plotted values are hourly averages, not instantaneous ramps.')
+                else:
+                    daily=calendar_groups(selected,start,end,'day')
+                    st.bar_chart(pd.DataFrame(daily).set_index('Period')[['Mean MW']],x_label='UTC interval-start date',y_label='Observed daily mean (MW)')
+                    st.caption('Long windows use daily averages for visualization. Incomplete UTC days use observed hours only; blank days have no observations. Hourly peaks and ramps remain in the comparison table.')
+                with st.expander('Hourly source observations'):
+                    show_df(selected); dl('eia_historical_hourly',selected)
             st.subheader('Regional comparison')
             comparison=[{'Region':r,**metrics(history[r],end,days)} for r in REGIONS]
             show_df(comparison); dl('eia_historical_comparison',comparison)
             st.caption('Peak and load factor are based on observed hours; hourly changes use only adjacent available hours. EIA demand is not a measure of available transmission capacity, congestion, or interconnection feasibility.')
+            st.subheader('Calendar and seasonal demand')
+            st.caption('Groups use the UTC start of each hourly interval. Expected hours are clipped to the selected window; first/last calendar periods may be partial. All energy and percentiles are observed-only.')
+            monthly=calendar_groups(selected,start,end,'month')
+            seasonal=calendar_groups(selected,start,end,'season')
+            clock_profile=calendar_groups(selected,start,end,'hour')
+            if selected:
+                st.bar_chart(pd.DataFrame(monthly).set_index('Period')[['Mean MW','Peak MW']],x_label='UTC month',y_label='Observed demand (MW)')
+            show_df(monthly); dl('eia_monthly_summary',monthly)
+            st.caption('P95 is the interpolated 95th percentile of observed hourly mean demand, not a forecast or instantaneous peak.')
+            with st.expander('Seasonal demand (DJF / MAM / JJA / SON)'):
+                show_df(seasonal); dl('eia_seasonal_summary',seasonal)
+                st.caption('Winter uses the January year, including December of the preceding year. Seasons may be partial at the window boundaries.')
+            with st.expander('Average hourly demand profile (UTC)'):
+                if selected:
+                    st.line_chart(pd.DataFrame(clock_profile).set_index('Period')[['Mean MW']],x_label='UTC interval-start hour',y_label='Observed mean MW')
+                show_df(clock_profile); dl('eia_hourly_profile',clock_profile)
+                st.caption('UTC hours are not local market or tariff hours. Regional profiles do not determine project POI availability.')
+
     except (ValueError, TypeError, KeyError, OSError) as exc:
         st.error('Historical data validation failed. Review the archive before using these results.')
 elif page=='Knowledge & review':
