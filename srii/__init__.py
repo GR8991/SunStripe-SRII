@@ -1,2 +1,2 @@
-"""SRII deterministic engineering intelligence, prototype 0.2.2."""
-__version__ = '0.2.2'
+"""SRII deterministic engineering intelligence, prototype 0.3.0."""
+__version__ = '0.3.0'
