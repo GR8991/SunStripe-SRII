@@ -1,0 +1,17 @@
+{
+  "revision":"2026-12-16-p0", "source_verified_on":"2026-12-16",
+  "rules":[
+    {"id":"MISO-LL-001","authority":"MISO","document":"BPM-033","clause":"2.3, p9","published_effective":"2026-12-04","scope":"large_threshold","value":50,"unit":"MW","summary":"Threshold for coordinated transmission-withdrawal facility demand; exclusive storage charging excluded."},
+    {"id":"MISO-LL-002","authority":"MISO","document":"BPM-033","clause":"5.2.3, p32","published_effective":"2026-12-04","scope":"it_threshold","value":25,"unit":"MW","summary":"IT demand threshold within a qualifying large load."},
+    {"id":"MISO-LL-003","authority":"MISO","document":"BPM-033","clause":"10.4–10.5, pp65–66","published_effective":"2026-12-04","scope":"computational","value":30,"unit":"MW/min","summary":"Normal aggregate POW upward and downward one-minute endpoint ramp criterion; stricter local criteria and exceptions may apply."},
+    {"id":"MISO-LL-004","authority":"MISO","document":"BPM-033","clause":"3.2–3.4","published_effective":"2026-12-04","scope":"large","summary":"Facility data, planning models and model quality review; confirm detailed submission scope."},
+    {"id":"MISO-LL-005","authority":"MISO","document":"BPM-033","clause":"3.3.4","published_effective":"2026-12-04","scope":"computational","summary":"Review EMT model submission and qualification requirements."},
+    {"id":"MISO-LL-006","authority":"MISO","document":"BPM-033","clause":"4","published_effective":"2026-12-04","scope":"large","summary":"Operational readiness review before service commencement."},
+    {"id":"MISO-LL-007","authority":"MISO","document":"BPM-033","clause":"6; 2.10","published_effective":"2026-12-04","scope":"large","timing":"later of SCD and 2027-09-01","summary":"Telemetry implementation timing must be checked."},
+    {"id":"MISO-LL-008","authority":"MISO","document":"BPM-033","clause":"7; 2.10","published_effective":"2026-12-04","scope":"large","timing":"later of SCD and 2027-09-01","summary":"Operational forecasting requirements."},
+    {"id":"MISO-LL-009","authority":"MISO","document":"BPM-033","clause":"8.4; 2.10","published_effective":"2026-12-04","scope":"computational","timing":"later of SCD and 2027-09-01","summary":"Transmission owner PMU at applicable POW; confirm responsibility and timing."},
+    {"id":"MISO-LL-010","authority":"MISO","document":"BPM-033","clause":"9","published_effective":"2026-12-04","scope":"computational","summary":"Voltage and frequency disturbance ride-through and recovery; retrieve applicable detailed test envelope."}
+  ],
+  "url":"https://cdn.misoenergy.org/BPM-033%20Large%20Loads800387.pdf",
+  "status":"Published source; seed screening rules only. Tariff disposition, exemptions and local criteria not verified. Not approved for compliance certification."
+}

@@ -1,0 +1,17 @@
+[
+{"id":"miso-bpm","region":"MISO","category":"Regulatory","url":"https://www.misoenergy.org/legal/rules-manuals-and-agreements/business-practice-manuals/"},
+{"id":"miso-ll","region":"MISO","category":"Large loads","url":"https://www.misoenergy.org/engage/MISO-Dashboard/large-load-interconnection-reliability-requirements/"},
+{"id":"miso-bpm033","region":"MISO","category":"Regulatory PDF","url":"https://cdn.misoenergy.org/BPM-033%20Large%20Loads800387.pdf"},
+{"id":"ercot-planning","region":"ERCOT","category":"Regulatory","url":"https://www.ercot.com/mktrules/guides/planning/current"},
+{"id":"ercot-data","region":"ERCOT","category":"Market data directory","url":"https://www.ercot.com/mp/data-products"},
+{"id":"pjm-manuals","region":"PJM","category":"Regulatory","url":"https://www.pjm.com/library/manuals"},
+{"id":"spp-docs","region":"SPP","category":"Regulatory","url":"https://www.spp.org/spp-documents-filings/"},
+{"id":"caiso-bpm","region":"CAISO","category":"Regulatory","url":"https://www.caiso.com/legal-regulatory/business-practice-manuals"},
+{"id":"nyiso-manuals","region":"NYISO","category":"Regulatory","url":"https://www.nyiso.com/manuals-tech-bulletins-user-guides"},
+{"id":"isone-rules","region":"ISO-NE","category":"Regulatory","url":"https://www.iso-ne.com/participate/rules-procedures"},
+{"id":"nerc-standards","region":"USA","category":"Reliability","url":"https://www.nerc.com/standards/us-reliability-standards"},
+{"id":"ferc-orders","region":"USA","category":"Regulatory","url":"https://www.ferc.gov/industries-data/electric"},
+{"id":"eia-market","region":"USA","category":"Market data directory","url":"https://www.eia.gov/electricity/wholesalemarkets/"},
+{"id":"lbl-queues","region":"USA","category":"Interconnection queues","url":"https://emp.lbl.gov/queues"},
+{"id":"eia-storage","region":"USA","category":"Industry data","url":"https://www.eia.gov/electricity/data/eia860m/"}
+]
