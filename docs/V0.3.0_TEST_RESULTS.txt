@@ -1,0 +1,18 @@
+SRII V0.3.0 local release checks
+
+PASS: 12 price analytics/import tests (synthetic).
+PASS: 9 BESS replay tests including known analytical cases, negative prices,
+      terminal SOC adjustment, import/export limits, efficiency, missing-hour
+      rejection, 50 deterministic randomized cases and 8760-hour replay.
+PASS: 16 existing V0.2.2 backfill and seasonal analytics tests.
+PASS: 11 existing V0.2.1 archive tests.
+PASS: 11 existing intelligence/engineering benchmark tests.
+PASS: Python compile check for app.py, srii and tests.
+PASS: previous data directory, workflows, engineering engine, EIA adapters,
+      backfill and seasonal modules unchanged relative to V0.2.2.
+PENDING: full GitHub pytest suite (97 tests expected, 75 previously confirmed
+      plus 21 new core tests and one new Streamlit UI test).
+PENDING: Streamlit price workspace and authorized actual price-file smoke
+      tests; live MISO pricing API not connected. Local environment does not
+      include Streamlit or pytest. No real MISO price values are included and
+      no live MISO API request or subscription was made.
