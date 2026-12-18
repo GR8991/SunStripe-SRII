@@ -1,0 +1,15 @@
+SRII V0.1.1 consolidated package — 2026-12-18
+
+Prior user-reported regression evidence:
+- 26/26 passed after the four V0.1.0 corrections.
+- 31/31 passed after the V0.1.1 manual evidence add-on.
+- Live local scanner: 10/15 successful endpoints, 5 unresolved.
+These are prior reports from the user's Windows environment, not a new test execution.
+
+Fresh consolidation checks (Python 3.12.16):
+PASS: compileall for app.py, srii and tests.
+PASS: original MISO benchmark fields identical except version and corresponding SHA-256.
+PASS: deterministic assessment, 10-rule SQLite integrity, explicit import-limit exceedance.
+PASS: regulatory CSV export preserves optional timing fields; electrical and ramp CSV exports and empty CSV checked.
+PASS: source registry and database preserved without changes from original archive.
+Full pytest suite and Streamlit AppTest not re-executed here: pytest, Streamlit and some scanner dependencies are unavailable in this build environment. Re-run in your PyCharm environment or GitHub CI. No new live external scans or cloud deployments were performed.
