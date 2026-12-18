@@ -1,1 +1,44 @@
-{}
+{
+  "MISO": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:16+00:00",
+    "error": "ValueError"
+  },
+  "ERCO": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:16+00:00",
+    "error": "ValueError"
+  },
+  "PJM": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:16+00:00",
+    "error": "ValueError"
+  },
+  "SWPP": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:16+00:00",
+    "error": "ValueError"
+  },
+  "CISO": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:16+00:00",
+    "error": "ValueError"
+  },
+  "NYIS": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:17+00:00",
+    "error": "ValueError"
+  },
+  "ISNE": {
+    "last_success": null,
+    "status": "Error",
+    "checked_at": "2026-12-18T11:30:17+00:00",
+    "error": "ValueError"
+  }
+}
