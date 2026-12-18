@@ -1,0 +1,19 @@
+SRII V0.4.0 local release checks (synthetic inputs; no external access)
+
+PASS: 12 new integrated screening tests — profile/alternative validation,
+      known grid stress case, energy-limited discharge, renewable capture,
+      rejected mixed load, regional demand context, evidence ZIP hashes
+      and byte reproducibility, 40 seeded randomized cases, six candidates
+      over 8,760-hour chronology.
+PASS: 59 existing dependency-free tests (prices 12, arbitrage 9,
+      backfill/seasonal 16, market archive 11, intelligence 11).
+PASS: 71 total local core / regression tests executed.
+PASS: compiler check for app.py, srii and tests.
+PASS: patch leaves existing data, workflows, dependencies, source registry,
+      historical archives, engineering controllers and price engines intact.
+PENDING: new Streamlit AppTest and full GitHub pytest suite — expected 110
+      passed from the previously confirmed 97 + 13 new tests.
+PENDING: user-side GitHub merge and deployed Streamlit smoke test, and
+      authorized external source/model validation. Local environment does
+      not have Streamlit or pytest installed. No API credentials or actual
+      MISO market records used or embedded.

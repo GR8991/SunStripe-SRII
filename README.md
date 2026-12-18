@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.3.0
+# SunStripe Renewable Integration Intelligence — V0.4.0
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -22,6 +22,10 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII Market Scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
+
+## Release V0.4.0 — integrated project screening (MVP candidate)
+
+Follow [docs/V0.4.0_UPGRADE.md](docs/V0.4.0_UPGRADE.md) for a browser-only GitHub upgrade. New Integrated project screening compares a no-BESS baseline, the configured project and up to four user-entered BESS alternatives against the same validated chronology. Two modes use the existing deterministic grid-support or renewable-surplus controllers. The independent QA recalculates AC/DC interval and cumulative energy balance, SOC and power limits. The readiness register explicitly separates modeled flags, user assumptions, published candidate rules and unverified project evidence. Download a ZIP with every candidate's interval trace, assumptions, rule references, contextual EIA metrics and SHA-256 manifest. No automatic optimization, forecast, utility approval or cyclic terminal SOC. No additional API keys, new dependencies, workflow changes or data replacements. MISO live pricing remains pending permission and connector validation. This is an engineering MVP candidate, not a production-ready commercial or compliance system.
 
 ## Release V0.3.0 — price & congestion intelligence (offline screening)
 
