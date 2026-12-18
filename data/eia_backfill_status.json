@@ -1,0 +1,81 @@
+{
+  "source": "EIA-930",
+  "requested_days": 30,
+  "start_utc": "2026-11-18T17",
+  "end_utc": "2026-12-18T16",
+  "started_at": "2026-12-18T17:50:28+00:00",
+  "regions": {
+    "MISO": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "ERCO": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "PJM": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "SWPP": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "CISO": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "NYIS": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    },
+    "ISNE": {
+      "status": "Success",
+      "before_hours": 173,
+      "added_hours": 547,
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "missing_hours": 0,
+      "requests": 1,
+      "errors": []
+    }
+  },
+  "finished_at": "2026-12-18T17:50:45+00:00",
+  "status": "Success"
+}
