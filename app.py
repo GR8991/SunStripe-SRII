@@ -11,10 +11,12 @@ from srii.intelligence import source_health, market_summary
 from srii.research import catalog_rows
 from srii.market_history import REGIONS, read_history, hour, metrics, weekly_growth, window
 from srii.seasonal import calendar_groups
+from srii import prices
+from srii.arbitrage import ReplayConfig, replay
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
-st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.2</p></div>''',unsafe_allow_html=True)
-page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Knowledge & review','Deployment & limitations'])
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.3.0</p></div>''',unsafe_allow_html=True)
+page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Price & congestion intelligence','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
 p=st.session_state.project
@@ -213,6 +215,143 @@ elif page=='Historical market intelligence':
 
     except (ValueError, TypeError, KeyError, OSError) as exc:
         st.error('Historical data validation failed. Review the archive before using these results.')
+elif page=='Price & congestion intelligence':
+    st.header('Price & congestion intelligence')
+    st.caption('Hourly MISO price screening · USD/MWh · user-authorized source files only. No automatic MISO price collection, inferred nodal prices or investment forecast.')
+    st.markdown('[MISO Market Reports](https://www.misoenergy.org/markets-and-operations/real-time--market-data/market-reports/) · [Pricing API](https://data-exchange.misoenergy.org/product) · [Access and use terms](https://www.misoenergy.org/meet-miso/legal-and-privacy/)')
+    st.info('The EIA demand key does not provide MISO LMP. This offline price module has not been connected to the separate MISO Pricing API. Only use files you are permitted to process on this hosting service; never upload restricted or confidential material.')
+    mode=st.radio('Price data input',['Choose data source','Synthetic demonstration','Authorized normalized CSV','Authorized daily wide CSV'])
+    st.download_button('Download synthetic CSV template (not MISO data)',prices.synthetic_csv(),'SRII_SYNTHETIC_HOURLY_PRICES.csv','text/csv',key='price_template')
+    rows=[]
+    reference=''
+    try:
+        if mode=='Synthetic demonstration':
+            reference='Artificial demonstration only — no actual market data'
+            st.warning('SYNTHETIC DEMONSTRATION — numbers are fabricated for testing; not real prices, historical evidence or expected revenue.')
+            rows=prices.parse_normalized(prices.synthetic_csv())
+            for r in rows: r['source_format']='synthetic demonstration (not actual market data)'
+        elif mode!='Choose data source':
+            allowed=st.checkbox('I have permission to process the selected price data on this hosting service. No confidential or restricted material.')
+            if allowed:
+                reference=st.text_input('Source reference (public report/authorized export title and date; no credentials)')
+                if mode=='Authorized normalized CSV':
+                    st.caption('Required columns: period_utc, node, market, lmp_usd_mwh. Optional: mec_usd_mwh, mcc_usd_mwh, mlc_usd_mwh. Explicit UTC hour-ending timestamps, USD/MWh, hourly series only.')
+                    st.caption('Market codes: '+', '.join(prices.MARKETS))
+                    uploads=st.file_uploader('Upload normalized price CSV files',type=['csv'],accept_multiple_files=True,key='price_csv')
+                    if uploads and reference.strip():
+                        if len(uploads)>30 or sum(x.size for x in uploads)>prices.MAX_BYTES:
+                            raise ValueError('Maximum 30 files and 10 MB total.')
+                        rows=prices.merge(*(prices.parse_normalized(x.getvalue()) for x in uploads))
+                else:
+                    st.caption('Recognized daily wide format only: Node, Type, Value, HE1–HE24. Confirm the published market date, market series and fixed EST hour-ending convention; unsupported layouts must be normalized.')
+                    d1,d2,d3=st.columns(3)
+                    market_day=d1.date_input('Published market date',value=None)
+                    market_type=d2.selectbox('Reported market series',prices.MARKETS)
+                    source_node=d3.text_input('Exact pricing node from report')
+                    confirmed=st.checkbox('Report uses fixed EST (UTC−05:00) hour endings HE1–HE24 and USD/MWh.')
+                    uploaded=st.file_uploader('Upload authorized single-day wide CSV',type=['csv'],key='price_wide')
+                    if uploaded and reference.strip() and market_day and source_node.strip() and confirmed:
+                        rows=prices.parse_daily_wide(uploaded.getvalue(),market_day,market_type,source_node,confirmed)
+                if not reference.strip():
+                    st.caption('Enter the source reference before analyzing an upload.')
+        if rows:
+            if mode!='Synthetic demonstration' and any(r['node']=='SYNTHETIC_TEST_NODE' for r in rows):
+                st.warning('The imported file contains the synthetic demonstration node. Do not treat it as actual market data.')
+            st.caption('Source declaration: '+reference+' · User-supplied provenance (not independently authenticated). Uploaded price files are not committed to GitHub or placed in a shared app cache.')
+            st.subheader('Hourly price analysis')
+            node=st.selectbox('Pricing location',sorted({r['node'] for r in rows}))
+            market=st.selectbox('Market series (separate settlements)',sorted({r['market'] for r in rows if r['node']==node}))
+            selected=prices.select(rows,node,market)
+            stats=prices.price_summary(selected)
+            st.write(f"Observed publisher hours (UTC): {selected[0]['period_utc']} to {selected[-1]['period_utc']}")
+            if stats['missing_hours']:
+                st.warning('Missing price hours within the observed span. Statistics are observed-only; dispatch replay is blocked.')
+            cols=st.columns(4)
+            for col,k,title in zip(cols,['mean_usd_mwh','p95_usd_mwh','negative_hours','coverage_pct'],['Mean $/MWh','P95 $/MWh','Negative hours','Coverage %']):
+                col.metric(title,f"{stats[k]:,.2f}" if k!='negative_hours' else str(stats[k]))
+            frame=pd.DataFrame(selected)
+            frame['UTC hour ending']=pd.to_datetime(frame.period_utc,utc=True)
+            if stats['expected_hours']<=prices.MAX_HOURS:
+                if len(selected)<=744:
+                    # Scatter by timestamp; no line may imply interpolation across missing hours.
+                    import altair as alt
+                    st.altair_chart(alt.Chart(frame[['UTC hour ending','period_utc','lmp_usd_mwh']]).mark_point(size=25,filled=True).encode(
+                        x=alt.X('UTC hour ending:T',scale=alt.Scale(type='utc'),title='UTC hour ending'),
+                        y=alt.Y('lmp_usd_mwh:Q',title='LMP (USD/MWh)'),
+                        tooltip=[alt.Tooltip('period_utc:N',title='UTC hour ending'),'lmp_usd_mwh:Q']),width='stretch')
+                else:
+                    st.caption('Long windows use monthly summaries below; hourly observations remain downloadable.')
+                month=prices.monthly(selected)
+                mf=pd.DataFrame(month).set_index('utc_interval_start_month')
+                st.bar_chart(mf[['mean_usd_mwh']],x_label='UTC interval-start month',y_label='Observed mean LMP (USD/MWh)')
+                show_df(month); dl('price_monthly_summary',month)
+                st.caption('Monthly coverage is clipped to the first and last observed timestamps. Missing months inside that span remain explicit; outside-span completeness is unknown.')
+            else:
+                st.info('Monthly visualization and replay support at most 366 days per series. Split longer exports into explicit analysis windows.')
+            show_df([stats]); dl('price_summary',[stats])
+            with st.expander('Hourly data and source hashes'):
+                show_df(selected); dl('price_hourly_with_source_hash',selected)
+            st.subheader('Reported price components')
+            st.caption('LMP = MEC (energy) + MCC (congestion) + MLC (loss). Components absent from the source are not inferred. Full reported components must reconcile within an internal $0.031/MWh rounding tolerance.')
+            threshold=st.number_input('Absolute MCC screening threshold (USD/MWh; illustrative)',min_value=0.0,value=10.0,step=1.0)
+            components=prices.component_summary(selected,threshold)
+            show_df(components); dl('price_component_summary',components)
+            known_components=[k for k in prices.COMPONENTS if frame[k].notna().any()]
+            if known_components and len(selected)<=744 and not stats['missing_hours'] and frame[known_components].notna().all().all():
+                import altair as alt
+                comp_frame=frame[['UTC hour ending','period_utc']+known_components].melt(id_vars=['UTC hour ending','period_utc'],var_name='component',value_name='USD per MWh')
+                st.altair_chart(alt.Chart(comp_frame).mark_line().encode(
+                    x=alt.X('UTC hour ending:T',scale=alt.Scale(type='utc'),title='UTC hour ending'),
+                    y=alt.Y('USD per MWh:Q',title='Reported component (USD/MWh)'),
+                    color='component:N',tooltip=['period_utc:N','component:N','USD per MWh:Q']),width='stretch')
+            if not known_components: st.info('No reported MEC/MCC/MLC data. Congestion and losses cannot be quantified from LMP alone.')
+            st.caption('MCC is a pricing component, not proof of constraint loading, curtailment or POI transfer capacity. The screening threshold is not a MISO requirement.')
+            spread=prices.compare_da_rt(rows,node)
+            st.subheader('Matched day-ahead / final real-time comparison')
+            st.caption('RT final minus DA ex-post at the same node and UTC publisher hour; not a trading strategy or double-counted settlement.')
+            if spread:
+                st.metric('Matched hours',len(spread)); show_df(spread); dl('price_da_rt_matched',spread)
+            else: st.info('Upload both DA_EX_POST and RT_FINAL hourly observations for this node to compare exact matched hours.')
+            st.subheader('Illustrative grid-connected BESS energy replay')
+            st.caption('Single-market price-taking threshold replay; defaults are illustrative, not project requirements. No ancillary revenues, DA/RT co-optimization, network charges, CAPEX, taxes, availability, auxiliary demand or degradation model. Replay uses realized same-hour prices, which may not be known before actual dispatch. It is not an executable trading backtest or dispatch recommendation.')
+            with st.form('price_replay_config'):
+                c1,c2,c3=st.columns(3)
+                e=c1.number_input('Nominal DC energy (MWh)',min_value=0.1,value=200.0)
+                ch=c2.number_input('Charge rating at POI (MW)',min_value=0.0,value=100.0)
+                dis=c3.number_input('Discharge rating at POI (MW)',min_value=0.0,value=100.0)
+                imp=c1.number_input('Import limit (MW)',min_value=0.0,value=100.0)
+                exp=c2.number_input('Export limit (MW)',min_value=0.0,value=100.0)
+                sm=c1.number_input('Minimum SOC (%)',min_value=0.0,max_value=100.0,value=10.0)
+                sx=c2.number_input('Maximum SOC (%)',min_value=0.0,max_value=100.0,value=90.0)
+                si=c3.number_input('Initial / terminal SOC (%)',min_value=0.0,max_value=100.0,value=10.0)
+                ec=c1.number_input('Charge efficiency (%)',min_value=0.1,max_value=100.0,value=95.0)
+                ed=c2.number_input('Discharge efficiency (%)',min_value=0.1,max_value=100.0,value=95.0)
+                buy=c1.number_input('Charge threshold (USD/MWh)',value=15.0)
+                sell=c2.number_input('Discharge threshold (USD/MWh)',value=55.0)
+                fee=c1.number_input('Illustrative fee ($/MWh AC throughput)',min_value=0.0,value=0.0)
+                wear=c2.number_input('Illustrative wear proxy ($/MWh discharged AC)',min_value=0.0,value=0.0)
+                st.caption('Replay enforces equal initial and final SOC; terminal feasibility can force charge/discharge regardless of thresholds. It does not optimize thresholds or inspect subsequent prices; realized same-hour prices are retrospective.')
+                go=st.form_submit_button('Run illustrative replay')
+            if go:
+                cfg=ReplayConfig(e,ch,dis,imp,exp,sm/100,sx/100,si/100,ec/100,ed/100,buy,sell,fee,wear)
+                result,trace=replay(selected,cfg)
+                st.success('Replay energy balance, SOC and import/export constraint checks passed.')
+                a,b,c=st.columns(3)
+                a.metric('Energy-only gross margin (USD)',f"{result['gross_energy_margin_usd']:,.2f}")
+                b.metric('Margin after entered proxies (USD)',f"{result['net_screening_margin_usd']:,.2f}")
+                c.metric('AC discharged energy (MWh)',f"{result['discharged_ac_mwh']:,.2f}")
+                show_df([result])
+                st.line_chart(pd.DataFrame(trace[:168]).set_index('period_utc')[['soc_pct']])
+                st.caption('SOC preview: first 168 hours (or all if shorter). Download every interval for full-year verification.')
+                st.download_button('Download price BESS replay intervals',csv_bytes(trace),'price_bess_replay_intervals.csv','text/csv',key='price_bess_replay_intervals',on_click='ignore')
+                report_payload={'version':'0.3.0','source_mode':mode,'declared_reference':reference,
+                                'source_sha256':sorted({r['source_sha256'] for r in selected}),
+                                'node':node,'market':market,'first_hour_utc':selected[0]['period_utc'],
+                                'last_hour_utc':selected[-1]['period_utc'],'config':asdict(cfg),'summary':result,
+                                'limitations':'Illustrative retrospective single-market threshold replay using realized same-hour prices; not investment guidance, market settlement or actual profit.'}
+                st.download_button('Download replay assumptions and QA (JSON)',json.dumps(report_payload,indent=2,allow_nan=False),'srii_replay_screening.json','application/json',on_click='ignore')
+    except (ValueError,TypeError,KeyError,OSError) as exc:
+        st.error(str(exc))
 elif page=='Knowledge & review':
     st.header('Controlled knowledge & review'); book,rules=read_rules(); st.write(book['status']); st.write('Revision:',book['revision']); st.markdown('[Official BPM-033 source]('+book['url']+')'); show_df(rules)
     st.subheader('US research catalog — not regulatory requirements')
