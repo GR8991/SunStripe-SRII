@@ -9,10 +9,11 @@ from srii.reporting import report, markdown, csv_bytes
 from srii.scanner import read
 from srii.intelligence import source_health, market_summary
 from srii.research import catalog_rows
+from srii.market_history import REGIONS, read_history, hour, metrics, weekly_growth, window
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
-st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.0</p></div>''',unsafe_allow_html=True)
-page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Knowledge & review','Deployment & limitations'])
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.2.1</p></div>''',unsafe_allow_html=True)
+page=st.sidebar.radio('Workspace',['Overview','Project assessment','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
 p=st.session_state.project
@@ -120,6 +121,65 @@ elif page=='Market scanner':
             st.caption(f"Latest publisher period: {stats['latest_period']} · missing hours within observed span: {stats['missing_hours']}. No gap filling.")
             df=pd.DataFrame(entry['rows']); st.line_chart(df.set_index('period')['demand_mwh']); show_df(entry['rows']); dl('eia_demand',entry['rows'])
     st.download_button('Download scanner event register',json.dumps(events,indent=2),'events.json','application/json')
+elif page=='Historical market intelligence':
+    st.header('Historical market intelligence')
+    st.caption('EIA-930 public balancing-authority demand · UTC hour-ending labels · hourly MWh equals average MW over the hour. No AI, forecasts or inferred POI capacity.')
+    st.markdown('[EIA methodology](https://www.eia.gov/electricity/930-content/about.html)')
+    try:
+        history=read_history(DATA)
+        market=read(DATA/'market.json',{})
+        show_df([{'Region':r,'Latest ingestion status':market.get(r,{}).get('status','Not scanned'),
+                  'Last successful retrieval (UTC)':market.get(r,{}).get('last_success'),
+                  'First archived hour':history[r][0]['period'] if history[r] else None,
+                  'Latest archived hour':history[r][-1]['period'] if history[r] else None,
+                  'Unique archived hours':len(history[r])} for r in REGIONS])
+        ends=[hour(rows[-1]['period']) for rows in history.values() if rows]
+        if not ends:
+            st.info('No historical archive yet. Run the updated Market Scanner on main to preserve the existing snapshot and collect new observations.')
+        else:
+            end=max(ends)
+            c1,c2=st.columns(2)
+            region=c1.selectbox('Balancing authority',REGIONS)
+            days=c2.selectbox('Common comparison window (days)',[7,30,90,365])
+            from datetime import datetime, timedelta, timezone
+            start=end-timedelta(hours=days*24-1)
+            st.caption(f'UTC window: {start:%Y-%m-%d %H:00} through {end:%Y-%m-%d %H:00}, inclusive. All regions use this same publisher-hour window.')
+            age=(datetime.now(timezone.utc)-end).total_seconds()/3600
+            if age>48: st.warning('Newest publisher hour is more than 48 hours old. Check acquisition status.')
+            stats=metrics(history[region],end,days)
+            if stats['Missing hours']: st.warning('Selected region has missing hours. All demand statistics describe observed data only; no gaps filled.')
+            if market.get(region,{}).get('status')!='Success': st.warning('Latest retrieval was not successful; showing retained historical values.')
+            cols=st.columns(4)
+            for col,(name,val) in zip(cols,[(k,stats[k]) for k in ['Peak MW','Mean MW','Load factor %','Coverage %']]):
+                col.metric(name,'N/A' if val is None else f'{val:,.2f}')
+            growth=weekly_growth(history[region],end)
+            st.write('Latest seven-day mean demand change vs preceding seven days:', 'N/A — two complete consecutive windows required' if growth is None else f'{growth:+.2f}%')
+            selected=window(history[region],end,days)
+            if selected:
+                # Plot only contiguous observations; explicit gaps remain null.
+                df=pd.DataFrame(selected)
+                df['UTC hour']=pd.to_datetime(df['period'],format='%Y-%m-%dT%H',utc=True)
+                grid=pd.date_range(start,end,freq='h')
+                chart=df.set_index('UTC hour')['demand_mwh'].reindex(grid).rename('Mean demand (MW)')
+                chart.index.name='UTC hour'
+                import altair as alt
+                chart_frame=chart.rename_axis('UTC hour').reset_index()
+                chart_frame['Segment']=chart_frame['Mean demand (MW)'].isna().cumsum()
+                chart_frame=chart_frame.dropna(subset=['Mean demand (MW)'])
+                chart_frame['UTC label']=chart_frame['UTC hour'].dt.strftime('%Y-%m-%d %H:%M')
+                st.altair_chart(alt.Chart(chart_frame).mark_line(point=True).encode(
+                    x=alt.X('UTC hour:T',scale=alt.Scale(type='utc'),title='UTC hour ending'),
+                    y=alt.Y('Mean demand (MW):Q',title='Hourly mean demand (MW)'),
+                    detail='Segment:N',tooltip=[alt.Tooltip('UTC label:N',title='Publisher hour (UTC)'), 'Mean demand (MW):Q']
+                ),width='stretch')
+                st.caption('Missing hours remain null. The plotted values are hourly averages, not instantaneous ramps.')
+                show_df(selected); dl('eia_historical_hourly',selected)
+            st.subheader('Regional comparison')
+            comparison=[{'Region':r,**metrics(history[r],end,days)} for r in REGIONS]
+            show_df(comparison); dl('eia_historical_comparison',comparison)
+            st.caption('Peak and load factor are based on observed hours; hourly changes use only adjacent available hours. EIA demand is not a measure of available transmission capacity, congestion, or interconnection feasibility.')
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        st.error('Historical data validation failed. Review the archive before using these results.')
 elif page=='Knowledge & review':
     st.header('Controlled knowledge & review'); book,rules=read_rules(); st.write(book['status']); st.write('Revision:',book['revision']); st.markdown('[Official BPM-033 source]('+book['url']+')'); show_df(rules)
     st.subheader('US research catalog — not regulatory requirements')
