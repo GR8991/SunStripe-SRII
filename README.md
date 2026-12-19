@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.6.0
+# SunStripe Renewable Integration Intelligence — V0.7.0
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -22,6 +22,10 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII Market Scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
+
+## Release V0.7.0 — BESS lifecycle sizing and augmentation
+
+The new standalone BESS lifecycle workspace evaluates 1–40 service years using a user-declared, age-indexed absolute DC capacity retention curve and explicit net POI MW/duration, SOC window, discharge and downstream efficiency, auxiliary demand, PCS active-power rating and export cap. It reports the effective DC requirement, initial nominal DC threshold without augmentation, original and added cohort capacity at each annual boundary, and the minimum single-augmentation nominal MWh for each permitted installation year. It chooses the minimum added nameplate at fixed initial rating, with optional entered nominal block increments and a cap; it does not minimize cost or optimize both initial and future additions jointly. It tests the pre-installation boundary before adding capacity, so an earlier shortfall cannot be repaired retroactively. Includes a user-proposed one-augmentation case, annual traces, explicit synthetic demonstration and downloadable evidence ZIP with hashes. No OEM curve inferred, no live API, no change to data archives, workflows, or V0.6.0 dispatch mathematics. See [docs/V0.7.0_UPGRADE.md](docs/V0.7.0_UPGRADE.md).
 
 ## Release V0.6.0 — technical BESS sizing and dispatch optimization
 

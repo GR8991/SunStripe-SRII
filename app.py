@@ -18,7 +18,7 @@ from srii.screening_ui import show as show_integrated_screening
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
 st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V{VERSION}</p></div>'''.replace('{VERSION}',__version__),unsafe_allow_html=True)
-page=st.sidebar.radio('Workspace',['Overview','Project assessment','Integrated project screening','BESS sizing & dispatch optimization','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Grid & renewable intelligence','Price & congestion intelligence','Knowledge & review','Deployment & limitations'])
+page=st.sidebar.radio('Workspace',['Overview','Project assessment','Integrated project screening','BESS sizing & dispatch optimization','BESS lifecycle sizing & augmentation','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Grid & renewable intelligence','Price & congestion intelligence','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
 p=st.session_state.project
@@ -45,7 +45,7 @@ if page=='Overview':
     for c,(label,val) in zip(cols,[('Registered sources',len(sources)),('Published MISO screening rules',len(rules)),('Current source observations',sum(x['health']=='Current observation' for x in source_health(sources,state))),('Review items',sum(e['event_id'] not in reviews for e in events))]): c.metric(label,val)
     st.subheader('Engineering workspace'); st.write('Configure a project, then open Integrated project screening to compare BESS options against a no-BESS baseline and export a full evidence pack. Other workspaces provide focused electrical, demand, price and regulatory analysis.')
     st.info('15 research topics span the seven ISO/RTO regions, non-RTO utilities and US-wide sources. Only the existing MISO rulebook is encoded. No live data is fabricated.')
-    show_df([{'Module':'MISO large load screening','Status':'Implemented — source-based screening only'},{'Module':'Electrical / BESS calculations','Status':'Implemented — preliminary'},{'Module':'Chronological ramp & renewable dispatch','Status':'Implemented — simplified greedy controller'},{'Module':'Market / regulation monitoring','Status':'Source health, change review, optional EIA demand summaries'},{'Module':'Integrated candidate screening and evidence pack','Status':'Implemented — deterministic technical comparison'},{'Module':'Constrained BESS sizing / dispatch','Status':'Implemented — deterministic technical optimization'},{'Module':'OEM / utility database, GridVerify','Status':'Future work'}])
+    show_df([{'Module':'MISO large load screening','Status':'Implemented — source-based screening only'},{'Module':'Electrical / BESS calculations','Status':'Implemented — preliminary'},{'Module':'Chronological ramp & renewable dispatch','Status':'Implemented — simplified greedy controller'},{'Module':'Market / regulation monitoring','Status':'Source health, change review, optional EIA demand summaries'},{'Module':'Integrated candidate screening and evidence pack','Status':'Implemented — deterministic technical comparison'},{'Module':'Constrained BESS sizing / dispatch','Status':'Implemented — deterministic technical optimization'},{'Module':'BESS lifecycle and augmentation','Status':'Implemented — annual cohort-based energy screening'},{'Module':'OEM / utility database, GridVerify','Status':'Future work'}])
 elif page=='Project assessment':
     st.header('Project configuration & assessment'); st.caption('All pre-filled values are illustrative benchmark assumptions. Confirm or edit before use. 500 MW means total facility load, excluding BESS charging; generation is coincident AC output. No actual project approval is implied.')
     with st.form('project_input_form'):
@@ -76,6 +76,9 @@ elif page=='Integrated project screening':
 elif page=='BESS sizing & dispatch optimization':
     from srii.optimization_ui import show as show_bess_optimization
     show_bess_optimization(p,st.session_state.get('assessed',False))
+elif page=='BESS lifecycle sizing & augmentation':
+    from srii.lifecycle_ui import show as show_lifecycle
+    show_lifecycle(p,st.session_state.get('assessed',False))
 elif page in ['Load & ramp analysis','Renewable + BESS']:
     is_load=page=='Load & ramp analysis'; st.header(page); st.caption('Uses the last submitted project settings, or the illustrative benchmark defaults. Interval averages, not EMT or measured SCADA endpoint compliance.')
     st.write(f'BESS {p.bess_mw} MW / {p.bess_mwh} MWh · SOC {p.soc_min*100:.0f}–{p.soc_max*100:.0f}% · Import/export {p.import_limit_mw}/{p.export_limit_mw} MW · Ramp target {p.ramp_target} MW/min')
