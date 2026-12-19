@@ -1,4 +1,4 @@
-# SunStripe Renewable Integration Intelligence — V0.5.0
+# SunStripe Renewable Integration Intelligence — V0.5.1
 
 Internal engineering prototype • USA • Zero AI / LLM integration
 
@@ -22,6 +22,10 @@ If the `py -3.12` command is not found, install Python 3.12 from python.org or s
 3. The scanner workflow is included but its job is disabled by default. Review each source’s access and redistribution terms. All 15 source entries have scheduled_enabled: false. Set the boolean to true only for specifically approved entries in data/sources.json (and rebuild SQLite to synchronize the registry). Only after review, create a repository Actions variable named SRII_ENABLE_SCANNER with value true (Settings → Secrets and variables → Actions → Variables). Permit the workflow contents: write permission and ensure branch protection permits its commit, or use a separately reviewed branch workflow. Open Actions → SRII Market Scanner → Run workflow. Inspect results; empty dashboard is expected until the first successful fetch. If all fetches fail, do not infer no changes.
 4. Schedule is 01:17 and 13:17 UTC daily (06:47 and 18:47 IST), subject to GitHub delays and usage quotas. Monitor monthly Actions usage. Set SRII_ENABLE_SCANNER to false or disable the workflow to stop scanning. No laptop or running Streamlit session is required. This is not a guaranteed real-time service.
 5. Optional: obtain a free EIA data API key at https://www.eia.gov/opendata/. Add repository Settings → Secrets and variables → Actions → New repository secret named `EIA_API_KEY`. This is a public energy data credential, **not an AI credential**. Without it the scanner and all engineering functions work, but numerical EIA ingestion is skipped. Do not commit the key.
+
+## Release V0.5.1 — operational grid quality and reliability
+
+Collection availability now distinguishes a complete archive (PASS), bounded gaps without ingestion errors (WARNING) and genuine ingestion/integrity or significant coverage failures (FAILED). Provisional operational minimum is 98% per archived and freshly fetched core series and matched archived core hours; this is not a study acceptance threshold. Strict 100% verification remains available. A verify-only workflow option checks the last saved ingestion window without requesting EIA data. The selected-region grid workspace can export exact missing core hour keys. See [docs/V0.5.1_UPGRADE.md](docs/V0.5.1_UPGRADE.md).
 
 ## Release V0.5.0 — grid & renewable intelligence
 
