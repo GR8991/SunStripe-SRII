@@ -1,0 +1,12 @@
+SRII V0.7.0 — local release verification
+19 December 2026
+
+Local Python 3.12, SciPy 1.17.0.
+139 unittest test cases PASS (118 previous + 21 new lifecycle cases).
+All 21 lifecycle unit tests pass; default 100 MW / 400 MWh synthetic result reproduced.
+All existing dependency-light unittest modules pass including original optimizer, 8760-hour synthetic test, grid archive/quality tests and market backfill.
+Python compileall: PASS for app.py, srii and tests.
+The fixture log includes expected warnings/incomplete statuses from simulated deliberately missing EIA records; these are not real acquisition results.
+Streamlit, pytest, requests and BeautifulSoup not installed in the local runtime; full pytest and Streamlit AppTest must run in the repository's existing GitHub workflow.
+Expected GitHub count if previous 159 remains unchanged: 181 passed (+21 lifecycle unit tests, +1 lifecycle UI test). User must verify latest branch check before merge.
+No EIA API access or live deployment performed for this release.
