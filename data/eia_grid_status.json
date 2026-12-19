@@ -1,148 +1,148 @@
 {
-  "checked_at_utc": "2026-12-19T10:36:25.288449+00:00",
-  "first": "2026-11-17T11",
+  "checked_at_utc": "2026-12-19T10:41:40.648297+00:00",
+  "first": "2026-09-18T11",
   "last": "2026-12-17T10",
   "regions": {
     "CISO": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 719
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2134
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 719
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2134
       },
-      "new_or_revised_rows": 6623,
+      "new_or_revised_rows": 17255,
       "null_source_rows": 0,
       "status": "Incomplete"
     },
     "ERCO": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2136
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2136
       },
-      "new_or_revised_rows": 6072,
+      "new_or_revised_rows": 15816,
       "null_source_rows": 0,
-      "status": "Success"
+      "status": "Incomplete"
     },
     "ISNE": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 718
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2156
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 718
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2156
       },
-      "new_or_revised_rows": 7079,
+      "new_or_revised_rows": 18453,
       "null_source_rows": 0,
       "status": "Incomplete"
     },
     "MISO": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
-      "new_or_revised_rows": 6072,
+      "new_or_revised_rows": 15840,
       "null_source_rows": 0,
       "status": "Success"
     },
     "NYIS": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
-      "new_or_revised_rows": 6072,
+      "new_or_revised_rows": 15840,
       "null_source_rows": 0,
       "status": "Success"
     },
     "PJM": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2159,
+        "F:WND": 2159,
+        "NG": 2159,
+        "TI": 2135
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2159,
+        "F:WND": 2159,
+        "NG": 2159,
+        "TI": 2135
       },
-      "new_or_revised_rows": 6072,
+      "new_or_revised_rows": 15806,
       "null_source_rows": 0,
-      "status": "Success"
+      "status": "Incomplete"
     },
     "SWPP": {
       "archived_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
       "errors": [],
       "fetched_core_hours": {
-        "D": 720,
-        "F:SUN": 720,
-        "F:WND": 720,
-        "NG": 720,
-        "TI": 720
+        "D": 2160,
+        "F:SUN": 2160,
+        "F:WND": 2160,
+        "NG": 2160,
+        "TI": 2160
       },
-      "new_or_revised_rows": 6624,
+      "new_or_revised_rows": 17280,
       "null_source_rows": 0,
       "status": "Success"
     }
   },
-  "requested_hours": 720
+  "requested_hours": 2160
 }
