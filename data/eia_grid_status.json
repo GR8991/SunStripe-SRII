@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-12-19T10:17:34.196192+00:00",
+  "checked_at_utc": "2026-12-19T10:22:18.057150+00:00",
   "first": "2026-12-10T11",
   "last": "2026-12-17T10",
   "regions": {
@@ -19,7 +19,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 2016,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     },
@@ -39,7 +39,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 1848,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     },
@@ -59,7 +59,7 @@
         "NG": 168,
         "TI": 167
       },
-      "new_or_revised_rows": 2183,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Incomplete"
     },
@@ -79,7 +79,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 1848,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     },
@@ -99,7 +99,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 1848,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     },
@@ -119,7 +119,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 1848,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     },
@@ -139,7 +139,7 @@
         "NG": 168,
         "TI": 168
       },
-      "new_or_revised_rows": 2016,
+      "new_or_revised_rows": 0,
       "null_source_rows": 0,
       "status": "Success"
     }
