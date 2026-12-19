@@ -11,13 +11,14 @@ from srii.intelligence import source_health, market_summary
 from srii.research import catalog_rows
 from srii.market_history import REGIONS, read_history, hour, metrics, weekly_growth, window
 from srii.seasonal import calendar_groups
-from srii import prices
+from srii import prices, __version__
+from srii.grid_ui import show as show_grid_intelligence
 from srii.arbitrage import ReplayConfig, replay
 from srii.screening_ui import show as show_integrated_screening
 
 st.set_page_config(page_title='SunStripe | SRII',page_icon='⚡',layout='wide')
-st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V0.4.0</p></div>''',unsafe_allow_html=True)
-page=st.sidebar.radio('Workspace',['Overview','Project assessment','Integrated project screening','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Price & congestion intelligence','Knowledge & review','Deployment & limitations'])
+st.markdown('''<style>[data-testid="stAppViewContainer"] .block-container{max-width:1250px;padding-top:2rem} [data-testid="stMetric"]{border:1px solid #738b832e;border-radius:10px;padding:14px} .hero{background:#143d35;color:white;padding:24px;border-radius:12px;margin-bottom:18px}.hero h1{margin:0;color:white;font-size:2rem}.hero p{margin:5px 0;color:#c5e7d8}</style><div class="hero"><h1>SunStripe | SRII</h1><p>Renewable Integration Intelligence · United States</p><p>Deterministic engineering · Zero AI / LLM integration · Prototype V{VERSION}</p></div>'''.replace('{VERSION}',__version__),unsafe_allow_html=True)
+page=st.sidebar.radio('Workspace',['Overview','Project assessment','Integrated project screening','Load & ramp analysis','Renewable + BESS','Market scanner','Historical market intelligence','Grid & renewable intelligence','Price & congestion intelligence','Knowledge & review','Deployment & limitations'])
 st.sidebar.caption('Local / private deployment recommended. Do not upload confidential models to public apps.')
 if 'project' not in st.session_state: st.session_state.project=Project()
 p=st.session_state.project
@@ -218,6 +219,8 @@ elif page=='Historical market intelligence':
 
     except (ValueError, TypeError, KeyError, OSError) as exc:
         st.error('Historical data validation failed. Review the archive before using these results.')
+elif page=='Grid & renewable intelligence':
+    show_grid_intelligence()
 elif page=='Price & congestion intelligence':
     st.header('Price & congestion intelligence')
     st.caption('Hourly MISO price screening · USD/MWh · user-authorized source files only. No automatic MISO price collection, inferred nodal prices or investment forecast.')
@@ -347,7 +350,7 @@ elif page=='Price & congestion intelligence':
                 st.line_chart(pd.DataFrame(trace[:168]).set_index('period_utc')[['soc_pct']])
                 st.caption('SOC preview: first 168 hours (or all if shorter). Download every interval for full-year verification.')
                 st.download_button('Download price BESS replay intervals',csv_bytes(trace),'price_bess_replay_intervals.csv','text/csv',key='price_bess_replay_intervals',on_click='ignore')
-                report_payload={'version':'0.3.0','source_mode':mode,'declared_reference':reference,
+                report_payload={'version':__version__,'source_mode':mode,'declared_reference':reference,
                                 'source_sha256':sorted({r['source_sha256'] for r in selected}),
                                 'node':node,'market':market,'first_hour_utc':selected[0]['period_utc'],
                                 'last_hour_utc':selected[-1]['period_utc'],'config':asdict(cfg),'summary':result,
