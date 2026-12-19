@@ -146,7 +146,7 @@ class OptimizationTests(unittest.TestCase):
             self.assertEqual(set(manifest),set(z.namelist())-{"sha256_manifest.json"})
             for k,v in manifest.items():
                 self.assertEqual(sha256(z.read(k)).hexdigest(),v)
-            self.assertEqual(json.loads(z.read("optimization_summary.json"))["version"],"0.6.0")
+            self.assertEqual(json.loads(z.read("optimization_summary.json"))["version"],"0.7.0")
 
     def test_full_year_renewable(self):
         p=project(load_mw=0,export_limit_mw=10,import_limit_mw=0,generation_mw=20)

@@ -35,7 +35,7 @@ class Response:
 
 class GridDataTests(unittest.TestCase):
     def test_release_version(self):
-        self.assertEqual(__version__,"0.6.0")
+        self.assertEqual(__version__,"0.7.0")
 
     def test_windows(self):
         a,b=cutoffs(365,datetime(2026,1,1,17,50,tzinfo=timezone.utc))
