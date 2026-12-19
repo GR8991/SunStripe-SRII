@@ -1,0 +1,148 @@
+{
+  "checked_at_utc": "2026-12-19T10:17:34.196192+00:00",
+  "first": "2026-12-10T11",
+  "last": "2026-12-17T10",
+  "regions": {
+    "CISO": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 2016,
+      "null_source_rows": 0,
+      "status": "Success"
+    },
+    "ERCO": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 1848,
+      "null_source_rows": 0,
+      "status": "Success"
+    },
+    "ISNE": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 167
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 167
+      },
+      "new_or_revised_rows": 2183,
+      "null_source_rows": 0,
+      "status": "Incomplete"
+    },
+    "MISO": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 1848,
+      "null_source_rows": 0,
+      "status": "Success"
+    },
+    "NYIS": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 1848,
+      "null_source_rows": 0,
+      "status": "Success"
+    },
+    "PJM": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 1848,
+      "null_source_rows": 0,
+      "status": "Success"
+    },
+    "SWPP": {
+      "archived_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "errors": [],
+      "fetched_core_hours": {
+        "D": 168,
+        "F:SUN": 168,
+        "F:WND": 168,
+        "NG": 168,
+        "TI": 168
+      },
+      "new_or_revised_rows": 2016,
+      "null_source_rows": 0,
+      "status": "Success"
+    }
+  },
+  "requested_hours": 168
+}
