@@ -1,0 +1,52 @@
+name: SRII Grid Intelligence
+"on":
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'UTC history window in days (48 h publication buffer)'
+        type: choice
+        required: true
+        default: '7'
+        options:
+          - '7'
+          - '30'
+          - '90'
+          - '365'
+  schedule:
+    - cron: '47 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: srii-scanner
+  cancel-in-progress: false
+jobs:
+  grid:
+    if: ${{ github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.SRII_ENABLE_GRID == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Collect EIA observations
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          GRID_DAYS: ${{ inputs.days || '7' }}
+        run: python -m srii.grid_data ingest --days "$GRID_DAYS"
+      - name: Save validated public observations
+        run: |
+          git config user.name "SRII Scanner"
+          git config user.email "srii-scanner@users.noreply.github.com"
+          git add data/eia_grid_status.json
+          if [ -d data/eia_grid ]; then git add data/eia_grid; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Update SRII grid observations"
+            git push
+          fi
+      - name: Verify grid archive coverage
+        run: python -m srii.grid_data check
