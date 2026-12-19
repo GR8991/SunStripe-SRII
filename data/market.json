@@ -1,81 +1,9 @@
 {
   "MISO": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:52+00:00",
-    "last_success": "2026-12-18T18:06:52+00:00",
+    "checked_at": "2026-12-19T06:10:45+00:00",
+    "last_success": "2026-12-19T06:10:45+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "MISO",
-        "demand_mwh": 76905.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "MISO",
-        "demand_mwh": 75642.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "MISO",
-        "demand_mwh": 74577.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "MISO",
-        "demand_mwh": 73493.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "MISO",
-        "demand_mwh": 73933.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "MISO",
-        "demand_mwh": 76336.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "MISO",
-        "demand_mwh": 78644.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "MISO",
-        "demand_mwh": 78486.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "MISO",
-        "demand_mwh": 77984.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "MISO",
-        "demand_mwh": 77103.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "MISO",
-        "demand_mwh": 75681.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "MISO",
-        "demand_mwh": 73868.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "MISO",
@@ -1009,88 +937,88 @@
       {
         "period": "2026-12-18T17",
         "region": "MISO",
-        "demand_mwh": 86249.0,
+        "demand_mwh": 86374.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "MISO",
+        "demand_mwh": 83063.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "MISO",
+        "demand_mwh": 81450.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "MISO",
+        "demand_mwh": 80484.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "MISO",
+        "demand_mwh": 79907.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "MISO",
+        "demand_mwh": 80577.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "MISO",
+        "demand_mwh": 83540.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "MISO",
+        "demand_mwh": 85301.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "MISO",
+        "demand_mwh": 84951.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "MISO",
+        "demand_mwh": 84556.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "MISO",
+        "demand_mwh": 83876.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "MISO",
+        "demand_mwh": 82222.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "MISO",
+        "demand_mwh": 80263.0,
         "unit": "MWh per hour"
       }
     ]
   },
   "ERCO": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:53+00:00",
-    "last_success": "2026-12-18T18:06:53+00:00",
+    "checked_at": "2026-12-19T06:10:46+00:00",
+    "last_success": "2026-12-19T06:10:46+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "ERCO",
-        "demand_mwh": 52786.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "ERCO",
-        "demand_mwh": 51800.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "ERCO",
-        "demand_mwh": 51416.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "ERCO",
-        "demand_mwh": 51199.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "ERCO",
-        "demand_mwh": 51184.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "ERCO",
-        "demand_mwh": 51429.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "ERCO",
-        "demand_mwh": 52766.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "ERCO",
-        "demand_mwh": 53325.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "ERCO",
-        "demand_mwh": 52843.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "ERCO",
-        "demand_mwh": 52476.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "ERCO",
-        "demand_mwh": 51819.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "ERCO",
-        "demand_mwh": 50496.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "ERCO",
@@ -2026,86 +1954,86 @@
         "region": "ERCO",
         "demand_mwh": 56535.0,
         "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "ERCO",
+        "demand_mwh": 54601.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "ERCO",
+        "demand_mwh": 52826.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "ERCO",
+        "demand_mwh": 51688.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "ERCO",
+        "demand_mwh": 51396.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "ERCO",
+        "demand_mwh": 51156.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "ERCO",
+        "demand_mwh": 51278.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "ERCO",
+        "demand_mwh": 52465.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "ERCO",
+        "demand_mwh": 53982.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "ERCO",
+        "demand_mwh": 53996.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "ERCO",
+        "demand_mwh": 53921.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "ERCO",
+        "demand_mwh": 53925.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "ERCO",
+        "demand_mwh": 53191.0,
+        "unit": "MWh per hour"
       }
     ]
   },
   "PJM": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:54+00:00",
-    "last_success": "2026-12-18T18:06:54+00:00",
+    "checked_at": "2026-12-19T06:10:47+00:00",
+    "last_success": "2026-12-19T06:10:47+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "PJM",
-        "demand_mwh": 100023.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "PJM",
-        "demand_mwh": 99648.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "PJM",
-        "demand_mwh": 99023.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "PJM",
-        "demand_mwh": 98795.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "PJM",
-        "demand_mwh": 102144.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "PJM",
-        "demand_mwh": 106642.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "PJM",
-        "demand_mwh": 106823.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "PJM",
-        "demand_mwh": 105917.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "PJM",
-        "demand_mwh": 104857.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "PJM",
-        "demand_mwh": 103090.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "PJM",
-        "demand_mwh": 100218.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "PJM",
-        "demand_mwh": 97514.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "PJM",
@@ -3041,86 +2969,86 @@
         "region": "PJM",
         "demand_mwh": 106293.0,
         "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "PJM",
+        "demand_mwh": 105513.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "PJM",
+        "demand_mwh": 105411.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "PJM",
+        "demand_mwh": 106143.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "PJM",
+        "demand_mwh": 106239.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "PJM",
+        "demand_mwh": 107737.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "PJM",
+        "demand_mwh": 110774.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "PJM",
+        "demand_mwh": 110347.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "PJM",
+        "demand_mwh": 109215.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "PJM",
+        "demand_mwh": 107938.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "PJM",
+        "demand_mwh": 105866.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "PJM",
+        "demand_mwh": 102844.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "PJM",
+        "demand_mwh": 99886.0,
+        "unit": "MWh per hour"
       }
     ]
   },
   "SWPP": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:55+00:00",
-    "last_success": "2026-12-18T18:06:55+00:00",
+    "checked_at": "2026-12-19T06:10:47+00:00",
+    "last_success": "2026-12-19T06:10:47+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "SWPP",
-        "demand_mwh": 33673.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "SWPP",
-        "demand_mwh": 32948.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "SWPP",
-        "demand_mwh": 32458.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "SWPP",
-        "demand_mwh": 32147.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "SWPP",
-        "demand_mwh": 32132.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "SWPP",
-        "demand_mwh": 32571.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "SWPP",
-        "demand_mwh": 33648.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "SWPP",
-        "demand_mwh": 33842.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "SWPP",
-        "demand_mwh": 33688.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "SWPP",
-        "demand_mwh": 33519.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "SWPP",
-        "demand_mwh": 33079.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "SWPP",
-        "demand_mwh": 32348.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "SWPP",
@@ -4054,88 +3982,88 @@
       {
         "period": "2026-12-18T17",
         "region": "SWPP",
-        "demand_mwh": 37418.0,
+        "demand_mwh": 37412.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "SWPP",
+        "demand_mwh": 36397.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "SWPP",
+        "demand_mwh": 35517.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "SWPP",
+        "demand_mwh": 34921.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "SWPP",
+        "demand_mwh": 34350.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "SWPP",
+        "demand_mwh": 34037.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "SWPP",
+        "demand_mwh": 34446.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "SWPP",
+        "demand_mwh": 35724.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "SWPP",
+        "demand_mwh": 36356.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "SWPP",
+        "demand_mwh": 36427.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "SWPP",
+        "demand_mwh": 36457.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "SWPP",
+        "demand_mwh": 36152.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "SWPP",
+        "demand_mwh": 35503.0,
         "unit": "MWh per hour"
       }
     ]
   },
   "CISO": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:56+00:00",
-    "last_success": "2026-12-18T18:06:56+00:00",
+    "checked_at": "2026-12-19T06:10:48+00:00",
+    "last_success": "2026-12-19T06:10:48+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "CISO",
-        "demand_mwh": 30604.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "CISO",
-        "demand_mwh": 30433.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "CISO",
-        "demand_mwh": 30014.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "CISO",
-        "demand_mwh": 29990.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "CISO",
-        "demand_mwh": 29164.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "CISO",
-        "demand_mwh": 28281.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "CISO",
-        "demand_mwh": 26303.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "CISO",
-        "demand_mwh": 26926.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "CISO",
-        "demand_mwh": 28324.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "CISO",
-        "demand_mwh": 28298.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "CISO",
-        "demand_mwh": 27758.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "CISO",
-        "demand_mwh": 27113.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "CISO",
@@ -5071,86 +4999,86 @@
         "region": "CISO",
         "demand_mwh": 28663.0,
         "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "CISO",
+        "demand_mwh": 29719.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "CISO",
+        "demand_mwh": 29486.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "CISO",
+        "demand_mwh": 29244.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "CISO",
+        "demand_mwh": 29626.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "CISO",
+        "demand_mwh": 30725.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "CISO",
+        "demand_mwh": 30766.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "CISO",
+        "demand_mwh": 26998.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "CISO",
+        "demand_mwh": 26900.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "CISO",
+        "demand_mwh": 28294.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "CISO",
+        "demand_mwh": 27664.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "CISO",
+        "demand_mwh": 27183.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "CISO",
+        "demand_mwh": 26734.0,
+        "unit": "MWh per hour"
       }
     ]
   },
   "NYIS": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:57+00:00",
-    "last_success": "2026-12-18T18:06:57+00:00",
+    "checked_at": "2026-12-19T06:10:49+00:00",
+    "last_success": "2026-12-19T06:10:49+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "NYIS",
-        "demand_mwh": 16492.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "NYIS",
-        "demand_mwh": 16898.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "NYIS",
-        "demand_mwh": 17313.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "NYIS",
-        "demand_mwh": 17859.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "NYIS",
-        "demand_mwh": 18676.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "NYIS",
-        "demand_mwh": 19161.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "NYIS",
-        "demand_mwh": 18890.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "NYIS",
-        "demand_mwh": 18543.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "NYIS",
-        "demand_mwh": 18145.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "NYIS",
-        "demand_mwh": 17618.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "NYIS",
-        "demand_mwh": 16866.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "NYIS",
-        "demand_mwh": 15975.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "NYIS",
@@ -6086,86 +6014,86 @@
         "region": "NYIS",
         "demand_mwh": 17185.0,
         "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "NYIS",
+        "demand_mwh": 17203.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "NYIS",
+        "demand_mwh": 17521.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "NYIS",
+        "demand_mwh": 17992.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "NYIS",
+        "demand_mwh": 18612.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "NYIS",
+        "demand_mwh": 19484.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "NYIS",
+        "demand_mwh": 19963.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "NYIS",
+        "demand_mwh": 19677.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "NYIS",
+        "demand_mwh": 19276.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "NYIS",
+        "demand_mwh": 18856.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "NYIS",
+        "demand_mwh": 18262.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "NYIS",
+        "demand_mwh": 17469.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "NYIS",
+        "demand_mwh": 16586.0,
+        "unit": "MWh per hour"
       }
     ]
   },
   "ISNE": {
     "status": "Success",
-    "checked_at": "2026-12-18T18:06:58+00:00",
-    "last_success": "2026-12-18T18:06:58+00:00",
+    "checked_at": "2026-12-19T06:10:50+00:00",
+    "last_success": "2026-12-19T06:10:50+00:00",
     "rows": [
-      {
-        "period": "2026-12-11T18",
-        "region": "ISNE",
-        "demand_mwh": 11848.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T19",
-        "region": "ISNE",
-        "demand_mwh": 12140.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T20",
-        "region": "ISNE",
-        "demand_mwh": 12791.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T21",
-        "region": "ISNE",
-        "demand_mwh": 14129.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T22",
-        "region": "ISNE",
-        "demand_mwh": 15357.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-11T23",
-        "region": "ISNE",
-        "demand_mwh": 15777.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T00",
-        "region": "ISNE",
-        "demand_mwh": 15574.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T01",
-        "region": "ISNE",
-        "demand_mwh": 15291.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T02",
-        "region": "ISNE",
-        "demand_mwh": 14912.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T03",
-        "region": "ISNE",
-        "demand_mwh": 14368.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T04",
-        "region": "ISNE",
-        "demand_mwh": 13584.0,
-        "unit": "MWh per hour"
-      },
-      {
-        "period": "2026-12-12T05",
-        "region": "ISNE",
-        "demand_mwh": 12927.0,
-        "unit": "MWh per hour"
-      },
       {
         "period": "2026-12-12T06",
         "region": "ISNE",
@@ -7100,6 +7028,78 @@
         "period": "2026-12-18T17",
         "region": "ISNE",
         "demand_mwh": 12054.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T18",
+        "region": "ISNE",
+        "demand_mwh": 11992.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T19",
+        "region": "ISNE",
+        "demand_mwh": 12151.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T20",
+        "region": "ISNE",
+        "demand_mwh": 13046.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T21",
+        "region": "ISNE",
+        "demand_mwh": 14389.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T22",
+        "region": "ISNE",
+        "demand_mwh": 15697.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-18T23",
+        "region": "ISNE",
+        "demand_mwh": 16147.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T00",
+        "region": "ISNE",
+        "demand_mwh": 15955.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T01",
+        "region": "ISNE",
+        "demand_mwh": 15655.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T02",
+        "region": "ISNE",
+        "demand_mwh": 15251.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T03",
+        "region": "ISNE",
+        "demand_mwh": 14666.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T04",
+        "region": "ISNE",
+        "demand_mwh": 13814.0,
+        "unit": "MWh per hour"
+      },
+      {
+        "period": "2026-12-19T05",
+        "region": "ISNE",
+        "demand_mwh": 12991.0,
         "unit": "MWh per hour"
       }
     ]
