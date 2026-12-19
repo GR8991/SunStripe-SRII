@@ -7,6 +7,8 @@ from . import __version__
 from .grid_data import DATA, DAYS, REGIONS, CORE, hour, label, read_status, read_window
 from .grid_analytics import analyze, demo
 from .reporting import csv_bytes
+from .grid_quality import missing_rows, MIN_COVERAGE_PCT
+from .grid_data import hours
 
 
 def display_value(v,unit=""):
@@ -47,7 +49,7 @@ def show(data=DATA):
             table([dict(region=r,status=status["regions"].get(r,{}).get("status","Not scanned"),
                         **{s:status["regions"].get(r,{}).get("archived_core_hours",{}).get(s) for s in CORE})
                    for r in REGIONS])
-            st.caption("Status counts above refer to the last ingestion request, not necessarily the selected comparison window.")
+            st.caption(f"Status counts above refer to the last ingestion request, not necessarily the selected comparison window. Operational GitHub QA permits gaps only if each archived and freshly fetched core series and matched core-hour coverage are at least {MIN_COVERAGE_PCT}% and no ingestion or integrity errors occurred. This is not engineering approval.")
             with st.expander("Ingestion diagnostics"):
                 st.json(status)
         st.caption(f"Common comparison window (UTC hour ending): {start} to {end}, inclusive.")
@@ -101,6 +103,12 @@ def show(data=DATA):
         with st.expander("Preview of hourly records"):
             table(rows[-168:])
         download("grid_hourly_analysis",rows,synthetic)
+        gaps=list(missing_rows(records,hours(start,end),region))
+        if gaps:
+            st.caption(f"{len(gaps):,} missing core observations in the selected region and window. No values were fabricated.")
+            download("grid_missing_core_observations",gaps,synthetic)
+        else:
+            st.caption("No missing core observations in the selected region and window.")
         raw=[dict(region=region,**v) for _,v in sorted(records.items())]
         if raw:
             download("grid_source_observations",raw,synthetic)
