@@ -12,6 +12,11 @@ name: SRII Grid Intelligence
           - '30'
           - '90'
           - '365'
+      verify_only:
+        description: 'Verify last saved archive window only (no API requests or writes)'
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: '47 5 * * *'
 permissions:
@@ -34,11 +39,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Collect EIA observations
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.verify_only }}
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           GRID_DAYS: ${{ inputs.days || '7' }}
         run: python -m srii.grid_data ingest --days "$GRID_DAYS"
       - name: Save validated public observations
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.verify_only }}
         run: |
           git config user.name "SRII Scanner"
           git config user.email "srii-scanner@users.noreply.github.com"
@@ -49,4 +56,4 @@ jobs:
             git push
           fi
       - name: Verify grid archive coverage
-        run: python -m srii.grid_data check
+        run: python -m srii.grid_quality
